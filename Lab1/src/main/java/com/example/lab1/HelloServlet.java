@@ -28,7 +28,7 @@ public class HelloServlet extends HttpServlet {
         out.println("<option value='2'>Page2</option>");
         out.println("</select>");
         out.println("<input type='submit' value='To the page!'>");
-        out.println("</form");
+        out.println("</form>");
 
         out.println("</body></html>");
     }

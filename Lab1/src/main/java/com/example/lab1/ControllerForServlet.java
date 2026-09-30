@@ -7,17 +7,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.lang.reflect.Array;
-import java.util.Locale;
 
 @WebServlet(name ="controller", value = "/controller")
 public class ControllerForServlet extends HttpServlet {
-    private String pageOption;
-
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         // Getting the wanted page from the reqest data
-        pageOption = request.getParameter("pageOption");
+        String pageOption = request.getParameter("pageOption");
 
         // Now I have to log according to the homework, so I get the parameters from the request
         String HTTPmethod = request.getMethod();
