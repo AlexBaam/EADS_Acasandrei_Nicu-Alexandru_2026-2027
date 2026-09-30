@@ -33,13 +33,19 @@ public class ControllerForServlet extends HttpServlet {
 
         String pageToGoTo;
 
-        if (pageOption.equals("1")) {
-            pageToGoTo = "/page1.html";
+        // For the check of Desktop app I have used artificial intelligence to find out what the syntax is
+        if (UserAgent != null && UserAgent.contains("DesktopApp")){
+                response.setContentType("text/plain");
+                response.getWriter().print("The page you want to access is : " + pageOption);
         } else {
-            pageToGoTo = "/page2.html";
-        }
+            if (pageOption.equals("1")) {
+                pageToGoTo = "/page1.html";
+            } else {
+                pageToGoTo = "/page2.html";
+            }
 
-        request.getRequestDispatcher(pageToGoTo).forward(request, response);
+            request.getRequestDispatcher(pageToGoTo).forward(request, response);
+        }
     }
 
     public void destroy() {
