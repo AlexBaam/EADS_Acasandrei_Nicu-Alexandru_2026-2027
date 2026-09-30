@@ -1,0 +1,5 @@
+Manifest-Version: 1.0
+Created-By: IntelliJ IDEA
+Built-By: nicu
+Build-Jdk: JetBrains Runtime 25.0.4
+
