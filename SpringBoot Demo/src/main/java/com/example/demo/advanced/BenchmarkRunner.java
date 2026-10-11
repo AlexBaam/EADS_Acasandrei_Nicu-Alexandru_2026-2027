@@ -42,4 +42,24 @@ public class BenchmarkRunner {
         System.out.println("\nAverage Time (ASM): " + asmDurationMs + " ms");
         System.out.println("Average Time (Reflection): " + reflDurationMs + " ms");
     }
+
+    /*
+    public static void main(String[] args) {
+        File classDir = new File("target/classes/com/example/demo/advanced/generated");
+        String pkg = "com.example.demo.advanced.generated";
+
+        AsmScanner asmScanner = new AsmScanner();
+        asmScanner.scan(classDir, pkg);
+    }
+     */
+
+    /*
+    public static void main(String[] args) {
+        File classDir = new File("target/classes/com/example/demo/advanced/generated");
+        String pkg = "com.example.demo.advanced.generated";
+
+        ReflectionScanner reflectionScanner = new ReflectionScanner();
+        reflectionScanner.scan(classDir, pkg);
+    }
+     */
 }
