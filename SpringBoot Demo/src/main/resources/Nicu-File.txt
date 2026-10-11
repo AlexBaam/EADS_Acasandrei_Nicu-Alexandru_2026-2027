@@ -1,0 +1,2 @@
+This is the Nicu file from the Nicu profile set up in configuration using @ConfigurationProperties.
+We use that annotation just because it can read more config at once, not needed to use multiple @Value after each other for each info we want.

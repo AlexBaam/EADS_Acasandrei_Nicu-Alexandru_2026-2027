@@ -5,11 +5,13 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.logging.Logger;
 
 import java.io.IOException;
 
 @WebServlet(name ="controller", value = "/controller")
 public class ControllerForServlet extends HttpServlet {
+
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         // Getting the wanted page from the reqest data
         String pageOption = request.getParameter("pageOption");
