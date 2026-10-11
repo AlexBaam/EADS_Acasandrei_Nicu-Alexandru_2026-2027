@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class Client {
     private final Greeting greeting;
+
     private String name;
 
     @Autowired
@@ -18,6 +19,7 @@ public class Client {
         this.greeting = greeting; // Constructor injection
     }
 
+    @Autowired(required = false)
     public void setName(String name){
         this.name = name;
     }
