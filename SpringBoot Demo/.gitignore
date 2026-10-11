@@ -32,4 +32,4 @@ build/
 ### VS Code ###
 .vscode/
 
-!**/src/main/java/com/example/demo/advanced/generated/ClasaDefault*.java
+**/src/main/java/com/example/demo/advanced/generated/ClasaDefault*.java
