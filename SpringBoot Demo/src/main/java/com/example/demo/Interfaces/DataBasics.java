@@ -1,4 +1,4 @@
-package Interfaces;
+package com.example.demo.Interfaces;
 
 import java.util.List;
 

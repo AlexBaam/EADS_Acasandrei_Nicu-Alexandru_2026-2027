@@ -1,21 +1,25 @@
 package com.example.demo.homework;
 
-import Interfaces.DataBasics;
+import com.example.demo.Interfaces.DataBasics;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 @Profile("nicu")
 @ConditionalOnExpression("'${app.format}'.equals('txt')")
 public class NicuRunner implements DataBasics {
     private final AppProperties properties;
     private final List<String> fileInformation = new ArrayList<>();
 
-    private String fullFileName;
+    private final String fullFileName;
 
     public NicuRunner(AppProperties properties){
         this.properties = properties;
@@ -27,7 +31,9 @@ public class NicuRunner implements DataBasics {
 
     private void readFile(){
         try{
-            BufferedReader br = new BufferedReader(new FileReader(fullFileName));
+            // This has to be done with InputStreamReader because it can after call a new ClassPathResource, that locates the file in the main/resources where it is
+            // Using a simple FileReader will result in FileNotFound exception
+            BufferedReader br = new BufferedReader(new InputStreamReader(new ClassPathResource(fullFileName).getInputStream()));
             String line;
 
             while((line = br.readLine()) != null){

@@ -17,5 +17,6 @@ public class DemoApplication {
 		System.out.println("http://localhost:8081/actuator/info");
 		System.out.println("http://localhost:8081/actuator/health");
 		System.out.println("http://localhost:8081/actuator/nicu-endpoint");
+		System.out.println("http://localhost:8081/actuator/hw-endpoint");
 	}
 }

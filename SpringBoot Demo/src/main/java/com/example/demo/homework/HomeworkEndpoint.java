@@ -1,6 +1,6 @@
 package com.example.demo.homework;
 
-import Interfaces.DataBasics;
+import com.example.demo.Interfaces.DataBasics;
 import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
 import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
 import org.springframework.stereotype.Component;
@@ -8,11 +8,11 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 @Component
-@Endpoint(id = "nicu-endpoint") // exposed at /actuator/nicu-endpoint
-public class NicuActuatorEndpoint {
+@Endpoint(id= "hw-endpoint")
+public class HomeworkEndpoint {
     private final DataBasics dataBasics;
 
-    public NicuActuatorEndpoint(DataBasics dataBasics) {
+    public HomeworkEndpoint(DataBasics dataBasics) {
         this.dataBasics = dataBasics;
     }
 

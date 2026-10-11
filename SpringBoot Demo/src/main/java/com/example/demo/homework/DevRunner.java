@@ -1,9 +1,10 @@
 package com.example.demo.homework;
 
-import Interfaces.DataBasics;
+import com.example.demo.Interfaces.DataBasics;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -11,13 +12,14 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 @Profile("dev")
 @ConditionalOnExpression("'${app.format}'.equals('csv')")
 public class DevRunner implements DataBasics {
     private final AppProperties properties;
     private final List<String> fileInformation = new ArrayList<>();
 
-    private String fullFileName;
+    private final String fullFileName;
 
     public DevRunner(AppProperties properties){
         this.properties = properties;
@@ -29,7 +31,7 @@ public class DevRunner implements DataBasics {
 
     private void readFile(){
         try{
-            BufferedReader br = new BufferedReader(new FileReader(fullFileName));
+            BufferedReader br = new BufferedReader(new InputStreamReader(new ClassPathResource(fullFileName).getInputStream()));
             String line;
 
             while((line = br.readLine()) != null){

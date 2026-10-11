@@ -1,6 +1,6 @@
 package com.example.demo.homework;
 
-import Interfaces.DataBasics;
+import com.example.demo.Interfaces.DataBasics;
 import org.springframework.boot.CommandLineRunner;
 
 public class RunApp implements CommandLineRunner {
