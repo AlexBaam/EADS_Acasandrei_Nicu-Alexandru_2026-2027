@@ -1,6 +1,6 @@
 C1,Reflection,ASM Bytecode
-Execution Time,0 ms (JVM-cached after class loading),1 ms (Direct disk I/O binary streaming)
-Classes Loaded,All 500 classes loaded into Metaspace,0 generated classes loaded
-Static Initialization,Risks executing user code immediately,Never executes static blocks
-Missing Dependency Behavior,Failed,Passed cleanly with zero errors
-Component Discovery Accuracy,Incomplete (100 / 101) due to crash on broken inheritance chains,Complete (101 / 101); correctly extracted metadata from all valid bytecodes
+Execution Time,71 ms,22 ms
+Classes Loaded,All 2000 classes loaded,0 generated classes loaded
+Static Initialization,Executes code immediately ,Never executes static blocks
+Missing Dependency Behavior,Failed,Passed with zero errors
+Component Discovery Accuracy,Incomplete (400 / 401) due to crash on broken inheritance,"Complete (401 / 401); Just scanned bytecode, didn't actually load them"

@@ -1,0 +1,15 @@
+Prima data: mvn clean compile si run la benchmark ca sa arata rezultatele bune si egale in care nu exista dependente lipsa
+
+Apoi: rm target/classes/com/example/demo/advanced/generated/FakeParentClass.class ca sa stergem o clasa folosita la inheritence, asta o sa dea eroare la reflexion ce chiar le da load
+
+Reflection benchmark run:
+
+./mvnw exec:exec -Dexec.executable="java" -Dexec.args="-Xlog:class+load -cp %classpath com.example.demo.advanced.ReflectionBenchmark"
+
+ASM Benchmark run:
+
+./mvnw exec:exec -Dexec.executable="java" -Dexec.args="-Xlog:class+load -cp %classpath com.example.demo.advanced.AsmBenchmark"
+
+Benchmark run:
+
+./mvnw exec:java -Dexec.mainClass="com.example.demo.advanced.BenchmarkRunner"
