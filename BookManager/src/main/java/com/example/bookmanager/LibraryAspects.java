@@ -36,12 +36,17 @@ public class LibraryAspects {
         String memberId = (String) args[0];
         String bookId = (String) args[1];
 
-        Object proceed = joinPoint.proceed();
-
-        long executionTime = System.currentTimeMillis() - start;
-        System.out.printf("Method [%s] - Member: %s, Book: %s executed in %dms%n",
-                joinPoint.getSignature().getName(), memberId, bookId, executionTime);
-        return proceed;
+        try {
+            Object proceed = joinPoint.proceed();
+            long executionTime = System.currentTimeMillis() - start;
+            System.out.printf("Method [%s] - Member: %s, Book: %s executed in %dms%n",
+                    joinPoint.getSignature().getName(), memberId, bookId, executionTime);
+            return proceed;
+        } catch (Throwable ex) {
+            System.err.printf("Operation [%s] failed: %s%n",
+                    joinPoint.getSignature().getName(), ex.getMessage());
+            throw ex;
+        }
     }
 
     @Before("execution(* com.example.bookmanager.BorrowingService.borrowBook(..)) && args(memberId, bookId)")
