@@ -17,7 +17,6 @@ public class BookManagerApplication {
     @Bean
     CommandLineRunner run(BorrowingService borrowingService) {
         return args -> {
-            System.out.println("\n--- Initiating Borrowing Tests ---");
 
             try {
                 System.out.println("\n[Test 1] M1 borrows B1...");

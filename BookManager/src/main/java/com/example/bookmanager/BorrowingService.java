@@ -33,7 +33,7 @@ public class BorrowingService {
         bookRepo.add(book);
         memberRepo.add(member);
 
-        if (member.getBorrowedBooksCount() > 3) {
+        if (policy.canBorrow(member)) {
             publisher.publishEvent(new ExcessiveBorrowingEvent(member.getId(), member.getBorrowedBooksCount()));
         }
     }
