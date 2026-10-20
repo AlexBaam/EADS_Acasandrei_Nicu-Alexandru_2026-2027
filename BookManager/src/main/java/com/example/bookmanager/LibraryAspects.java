@@ -66,9 +66,4 @@ public class LibraryAspects {
             throw new BorrowingException("Member has exceeded their borrowing limit");
         }
     }
-
-    @AfterThrowing(pointcut = "execution(* com.example.bookmanager.BorrowingService.*(..))", throwing = "ex")
-    public void logExceptions(JoinPoint joinPoint, Throwable ex) {
-        System.err.printf("Operation [%s] failed: %s%n", joinPoint.getSignature().getName(), ex.getMessage());
-    }
 }
