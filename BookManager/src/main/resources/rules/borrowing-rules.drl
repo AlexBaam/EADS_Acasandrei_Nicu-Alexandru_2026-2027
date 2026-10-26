@@ -1,0 +1,77 @@
+package com.example.bookmanager.rules;
+
+import com.example.bookmanager.models.Member;
+import com.example.bookmanager.models.Book;
+import com.example.bookmanager.models.BorrowingDecision;
+
+rule "Book must be available"
+    salience 100
+    when
+        $b : Book( !available )
+        $d : BorrowingDecision()
+    then
+        $d.reject("Book is currently unavailable");
+end
+
+rule "Reference books are library-use only"
+    salience 90
+    when
+        $b : Book( bookGenre != null && bookGenre.name() == "EDUCATIONAL" )
+        $d : BorrowingDecision()
+    then
+        $d.reject("Educational books cannot be checked out");
+end
+
+rule "Regular Member Borrow Limit"
+    salience 80
+    when
+        $m : Member( role != null && role.name() == "REGULAR", borrowedBooksCount >= 3 )
+        $d : BorrowingDecision()
+    then
+        $d.reject("Regular members cannot borrow more than 3 books");
+end
+
+rule "Student Member Borrow Limit"
+    salience 80
+    when
+        $m : Member( role != null && role.name() == "STUDENT", borrowedBooksCount >= 4 )
+        $d : BorrowingDecision()
+    then
+        $d.reject("Student members cannot borrow more than 4 books");
+end
+
+rule "Premium Member Borrow Limit"
+    salience 80
+    when
+        $m : Member( role != null && role.name() == "PREMIUM", borrowedBooksCount >= 5 )
+        $d : BorrowingDecision()
+    then
+        $d.reject("Premium members cannot borrow more than 5 books");
+end
+
+rule "Standard Borrowing Period"
+    salience 10
+    when
+        $b : Book( bookGenre == null || bookGenre.name() == "STANDARD" )
+        $d : BorrowingDecision( allowed == true )
+    then
+        $d.setBorrowingPeriodDays(14);
+end
+
+rule "Bestseller Borrowing Period"
+    salience 20
+    when
+        $b : Book( bookGenre != null && bookGenre.name() == "BESTSELLER" )
+        $d : BorrowingDecision( allowed == true )
+    then
+        $d.setBorrowingPeriodDays(7);
+end
+
+rule "Premium Member Extra Duration"
+    salience 5
+    when
+        $m : Member( role != null && role.name() == "PREMIUM" )
+        $d : BorrowingDecision( allowed == true )
+    then
+        $d.setBorrowingPeriodDays($d.getBorrowingPeriodDays() + 7);
+end

@@ -3,7 +3,9 @@ package com.example.bookmanager;
 import com.example.bookmanager.exceptions.BorrowingException;
 import com.example.bookmanager.interfaces.BorrowingPolicy;
 import com.example.bookmanager.models.Book;
+import com.example.bookmanager.models.BorrowingDecision;
 import com.example.bookmanager.models.Member;
+import com.example.bookmanager.policies.DroolsBorrowingPolicy;
 import com.example.bookmanager.repository.BookRepository;
 import com.example.bookmanager.repository.MemberRepository;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -52,6 +54,33 @@ public class LibraryAspects {
         Member member = memberRepo.findById(memberId);
         Book book = bookRepo.findById(bookId);
 
+        if (member == null || book == null) {
+            throw new BorrowingException("Member or book not found!");
+        }
+
+        if (policy instanceof DroolsBorrowingPolicy droolsPolicy) {
+            BorrowingDecision decision = droolsPolicy.evaluateBorrowing(member, book);
+            if (!decision.isAllowed()) {
+                throw new BorrowingException(decision.getReason());
+            }
+            System.out.printf("[Drools Decision] Approved for Member %s. Borrowing period: %d days.%n",
+                    member.getId(), decision.getBorrowingPeriodDays());
+        } else {
+            if (!book.isAvailable()) {
+                throw new BorrowingException("Book is currently unavailable");
+            }
+            if (!policy.canBorrow(member)) {
+                throw new BorrowingException("Member has exceeded their borrowing limit");
+            }
+        }
+    }
+
+    /*
+    @Before("execution(* com.example.bookmanager.BorrowingService.borrowBook(..)) && args(memberId, bookId)")
+    public void validateBorrowing(String memberId, String bookId) {
+        Member member = memberRepo.findById(memberId);
+        Book book = bookRepo.findById(bookId);
+
         if((member == null)||(book == null))
         {
             throw new BorrowingException("Member or book not found!");
@@ -64,4 +93,5 @@ public class LibraryAspects {
             throw new BorrowingException("Member has exceeded their borrowing limit");
         }
     }
+     */
 }
