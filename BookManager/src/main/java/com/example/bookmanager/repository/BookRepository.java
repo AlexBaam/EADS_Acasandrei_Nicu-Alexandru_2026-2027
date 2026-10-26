@@ -1,5 +1,6 @@
 package com.example.bookmanager.repository;
 
+import com.example.bookmanager.enums.BookGenre;
 import com.example.bookmanager.models.Book;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Repository;
@@ -13,8 +14,8 @@ public class BookRepository {
 
     @PostConstruct
     public void init() {
-        books.put("B1", new Book("B1", "Spring Boot in Action", true));
-        books.put("B2", new Book("B2", "Clean Code", true));
+        books.put("B1", new Book("B1", "Spring Boot in Action", true, BookGenre.EDUCATIONAL));
+        books.put("B2", new Book("B2", "Clean Code", true, BookGenre.EDUCATIONAL));
     }
 
     public Book findById(String id) { return books.get(id); }

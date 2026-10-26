@@ -1,6 +1,6 @@
 package com.example.bookmanager.models;
 
-import com.example.bookmanager.Role;
+import com.example.bookmanager.enums.MemberRole;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,10 +9,10 @@ import lombok.Setter;
 public class Member {
     private String id;
     private String name;
-    private Role role;
+    private MemberRole role;
     private int borrowedBooksCount;
 
-    public Member(String id, String name, Role role, int borrowedBooksCount){
+    public Member(String id, String name, MemberRole role, int borrowedBooksCount){
         this.id = id;
         this.name = name;
         this.role = role;

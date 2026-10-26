@@ -1,6 +1,6 @@
 package com.example.bookmanager.repository;
 
-import com.example.bookmanager.Role;
+import com.example.bookmanager.enums.MemberRole;
 import com.example.bookmanager.models.Member;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Repository;
@@ -14,8 +14,8 @@ public class MemberRepository {
 
     @PostConstruct
     public void init() {
-        members.put("M1", new Member("M1", "Alice", Role.STUDENT, 0));
-        members.put("M2", new Member("M2", "Bob", Role.PREMIUM, 2));
+        members.put("M1", new Member("M1", "Alice", MemberRole.STUDENT, 0));
+        members.put("M2", new Member("M2", "Bob", MemberRole.PREMIUM, 2));
     }
 
     public Member findById(String id) { return members.get(id); }
