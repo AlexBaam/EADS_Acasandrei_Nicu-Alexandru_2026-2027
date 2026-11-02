@@ -34,26 +34,19 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        // Bypass security completely for 'dev' profile
-        if (Arrays.asList(env.getActiveProfiles()).contains("dev")) {
-            http.csrf(AbstractHttpConfigurer::disable)
-                    .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
-            return http.build();
-        }
-
         http
                 .csrf(AbstractHttpConfigurer::disable)
-                .cors(Customizer.withDefaults()) // Fixed CORS syntax
+                .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/api/auth/**").permitAll() // Auth and landing page
-                        .anyRequest().authenticated() // POST/PUT/DELETE require auth
+                        .requestMatchers("/", "/api/auth/**").permitAll() // Only Landing page and Auth are public
+                        .anyRequest().authenticated()                     // ALL other endpoints (including GET /me) require a token
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
-
+    
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();

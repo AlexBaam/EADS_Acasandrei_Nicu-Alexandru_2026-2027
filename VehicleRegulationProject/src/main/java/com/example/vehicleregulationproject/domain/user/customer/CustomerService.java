@@ -10,7 +10,6 @@ public interface CustomerService {
     CustomerDto getCustomerById(UUID id);
     CustomerDto getCustomerByEmail(String email);
 
-    // Add these two lines for CRUD operations
     CustomerDto updateCustomer(UUID id, UpdateCustomerRequest request);
     void deleteCustomer(UUID id);
 
