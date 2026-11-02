@@ -7,12 +7,15 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface VehicleRepository extends JpaRepository<VehicleEntity, UUID> {
 
     List<VehicleEntity> findByAvailableTrueAndCapacityGreaterThanEqual(Double capacity);
+
+    Optional<VehicleEntity> findByDriverId(UUID driverId); // <-- Added for driver lookup
 
     @Query("SELECT v FROM VehicleEntity v JOIN FETCH v.driver d WHERE v.depot.id = :depotId")
     List<VehicleEntity> findVehiclesWithAssignedDriverByDepot(@Param("depotId") UUID depotId);

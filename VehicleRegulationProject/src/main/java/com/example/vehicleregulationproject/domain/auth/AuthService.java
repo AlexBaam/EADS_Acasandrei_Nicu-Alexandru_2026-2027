@@ -5,9 +5,12 @@ import com.example.vehicleregulationproject.common.Role;
 import com.example.vehicleregulationproject.domain.user.common.UserEntity;
 import com.example.vehicleregulationproject.domain.user.customer.CustomerEntity;
 import com.example.vehicleregulationproject.domain.user.customer.CustomerRepository;
+import com.example.vehicleregulationproject.exception.DuplicateEmailException;
+import com.example.vehicleregulationproject.exception.InvalidCredentialsException;
 import com.example.vehicleregulationproject.security.CustomUserDetailsService;
 import com.example.vehicleregulationproject.security.JwtService;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,6 +36,10 @@ public class AuthService {
 
     @Transactional
     public MessageResponse registerCustomer(RegisterCustomerRequest request) {
+        if (customerRepository.findByUserEmail(request.email()).isPresent()) {
+            throw new DuplicateEmailException("Email is already in use: " + request.email());
+        }
+
         UserEntity newUser = new UserEntity(
                 request.name(),
                 request.email(),
@@ -53,9 +60,14 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.email(), request.password())
-        );
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.email(), request.password())
+            );
+        } catch (BadCredentialsException e) {
+            throw new InvalidCredentialsException("Invalid email or password");
+        }
+
         UserDetails user = userDetailsService.loadUserByUsername(request.email());
         String token = jwtService.generateToken(user);
         return new AuthResponse(token);

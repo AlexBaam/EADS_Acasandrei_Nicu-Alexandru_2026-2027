@@ -1,5 +1,7 @@
 package com.example.vehicleregulationproject.domain.vehicle;
 
+import com.example.vehicleregulationproject.domain.depot.DepotEntity;
+import com.example.vehicleregulationproject.domain.depot.DepotRepository;
 import com.example.vehicleregulationproject.domain.user.driver.DriverEntity;
 import com.example.vehicleregulationproject.domain.user.driver.DriverRepository;
 import org.springframework.stereotype.Service;
@@ -15,10 +17,14 @@ public class VehicleServiceImpl implements VehicleService {
 
     private final VehicleRepository vehicleRepository;
     private final DriverRepository driverRepository;
+    private final DepotRepository depotRepository;
 
-    public VehicleServiceImpl(VehicleRepository vehicleRepository, DriverRepository driverRepository) {
+    public VehicleServiceImpl(VehicleRepository vehicleRepository,
+                              DriverRepository driverRepository,
+                              DepotRepository depotRepository) {
         this.vehicleRepository = vehicleRepository;
         this.driverRepository = driverRepository;
+        this.depotRepository = depotRepository;
     }
 
     @Override
@@ -33,6 +39,47 @@ public class VehicleServiceImpl implements VehicleService {
         VehicleEntity vehicle = vehicleRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Vehicle not found with id: " + id));
         return mapToDto(vehicle);
+    }
+
+    @Override
+    public VehicleDto getVehicleByDriverId(UUID driverId) {
+        VehicleEntity vehicle = vehicleRepository.findByDriverId(driverId)
+                .orElseThrow(() -> new RuntimeException("No vehicle assigned to driver with id: " + driverId));
+        return mapToDto(vehicle);
+    }
+
+    @Override
+    @Transactional
+    public VehicleDto createVehicle(CreateVehicleRequest request) {
+        DepotEntity depot = depotRepository.findById(request.depotId())
+                .orElseThrow(() -> new RuntimeException("Depot not found with id: " + request.depotId()));
+
+        VehicleEntity vehicle = new VehicleEntity(request.name(), request.capacity(), depot);
+        return mapToDto(vehicleRepository.save(vehicle));
+    }
+
+    @Override
+    @Transactional
+    public VehicleDto updateVehicle(UUID id, UpdateVehicleRequest request) {
+        VehicleEntity vehicle = vehicleRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Vehicle not found with id: " + id));
+
+        vehicle.setName(request.name());
+        vehicle.setCapacity(request.capacity());
+        if (request.available() != null) {
+            vehicle.setAvailable(request.available());
+        }
+
+        return mapToDto(vehicleRepository.save(vehicle));
+    }
+
+    @Override
+    @Transactional
+    public void deleteVehicle(UUID id) {
+        if (!vehicleRepository.existsById(id)) {
+            throw new RuntimeException("Vehicle not found with id: " + id);
+        }
+        vehicleRepository.deleteById(id);
     }
 
     @Override

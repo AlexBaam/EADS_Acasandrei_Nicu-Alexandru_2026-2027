@@ -3,6 +3,7 @@ package com.example.vehicleregulationproject.domain.user.customer;
 import com.example.vehicleregulationproject.domain.delivery.DeliveryDto;
 import com.example.vehicleregulationproject.domain.delivery.DeliveryEntity;
 import com.example.vehicleregulationproject.domain.delivery.DeliveryRepository;
+import com.example.vehicleregulationproject.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,14 +34,14 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public CustomerDto getCustomerById(UUID id) {
         CustomerEntity customer = customerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Customer not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + id));
         return mapToDto(customer);
     }
 
     @Override
     public CustomerDto getCustomerByEmail(String email) {
         CustomerEntity customer = customerRepository.findByUserEmail(email)
-                .orElseThrow(() -> new RuntimeException("Customer not found with email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with email: " + email));
         return mapToDto(customer);
     }
 
@@ -48,7 +49,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public CustomerDto updateCustomer(UUID id, UpdateCustomerRequest request) {
         CustomerEntity customer = customerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Customer not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + id));
 
         customer.getUser().setName(request.name());
         customer.getUser().setPhone(request.phone());
@@ -63,7 +64,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public void deleteCustomer(UUID id) {
         if (!customerRepository.existsById(id)) {
-            throw new RuntimeException("Customer not found with id: " + id);
+            throw new ResourceNotFoundException("Customer not found with id: " + id);
         }
         customerRepository.deleteById(id);
     }

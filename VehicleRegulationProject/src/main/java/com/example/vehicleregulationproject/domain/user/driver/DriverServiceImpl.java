@@ -1,5 +1,6 @@
 package com.example.vehicleregulationproject.domain.user.driver;
 
+import com.example.vehicleregulationproject.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,14 +28,14 @@ public class DriverServiceImpl implements DriverService {
     @Override
     public DriverDto getDriverById(UUID id) {
         DriverEntity driver = driverRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Driver not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Driver not found with id: " + id));
         return mapToDto(driver);
     }
 
     @Override
     public DriverDto getDriverByEmail(String email) {
         DriverEntity driver = driverRepository.findByUserEmail(email)
-                .orElseThrow(() -> new RuntimeException("Driver not found with email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("Driver not found with email: " + email));
         return mapToDto(driver);
     }
 
@@ -49,9 +50,8 @@ public class DriverServiceImpl implements DriverService {
     @Transactional
     public DriverDto updateDriver(UUID id, UpdateDriverRequest request) {
         DriverEntity driver = driverRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Driver not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Driver not found with id: " + id));
 
-        // Update the central user profile fields
         driver.getUser().setName(request.name());
         driver.getUser().setPhone(request.phone());
 
@@ -61,10 +61,14 @@ public class DriverServiceImpl implements DriverService {
     @Override
     @Transactional
     public void deleteDriver(UUID id) {
-        if (!driverRepository.existsById(id)) {
-            throw new RuntimeException("Driver not found with id: " + id);
+        DriverEntity driver = driverRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Driver not found with id: " + id));
+
+        if (driver.getVehicle() != null) {
+            driver.getVehicle().setDriver(null);
         }
-        driverRepository.deleteById(id);
+
+        driverRepository.delete(driver);
     }
 
     private DriverDto mapToDto(DriverEntity driver) {

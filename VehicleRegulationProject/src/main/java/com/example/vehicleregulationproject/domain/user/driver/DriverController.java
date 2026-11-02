@@ -1,7 +1,9 @@
 package com.example.vehicleregulationproject.domain.user.driver;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,24 +19,37 @@ public class DriverController {
         this.driverService = driverService;
     }
 
+    // Only Admins can see the full list of drivers
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<DriverDto>> getAllDrivers() {
         return ResponseEntity.ok(driverService.getAllDrivers());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<DriverDto> getDriverById(@PathVariable UUID id) {
-        return ResponseEntity.ok(driverService.getDriverById(id));
-    }
-
+    // Only Admins can see the list of available drivers
     @GetMapping("/available")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<DriverDto>> getAvailableDrivers() {
         return ResponseEntity.ok(driverService.getAvailableDrivers());
     }
 
+    // Convenience endpoint for a driver to get their own data
+    @GetMapping("/me")
+    public ResponseEntity<DriverDto> getMyProfile(Authentication authentication) {
+        return ResponseEntity.ok(driverService.getDriverByEmail(authentication.getName()));
+    }
+
+    // Accessible if you are an Admin OR the owner of the ID
+    @GetMapping("/{id}")
+    public ResponseEntity<DriverDto> getDriverById(@PathVariable UUID id, Authentication authentication) {
+        verifyOwnership(id, authentication);
+        return ResponseEntity.ok(driverService.getDriverById(id));
+    }
+
+    // Accessible if you are an Admin OR the owner of the ID
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<DriverDto> updateDriver(@PathVariable UUID id, @RequestBody UpdateDriverRequest request) {
+    public ResponseEntity<DriverDto> updateDriver(@PathVariable UUID id, @RequestBody UpdateDriverRequest request, Authentication authentication) {
+        verifyOwnership(id, authentication);
         return ResponseEntity.ok(driverService.updateDriver(id, request));
     }
 
@@ -43,5 +58,22 @@ public class DriverController {
     public ResponseEntity<Void> deleteDriver(@PathVariable UUID id) {
         driverService.deleteDriver(id);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Verifies that the authenticated user is either an ADMIN or the owner of the requested driver profile.
+     */
+    private void verifyOwnership(UUID driverId, Authentication authentication) {
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        if (isAdmin) {
+            return;
+        }
+
+        DriverDto driver = driverService.getDriverById(driverId);
+        if (!driver.email().equals(authentication.getName())) {
+            throw new AccessDeniedException("You do not have permission to access or modify this driver profile.");
+        }
     }
 }
