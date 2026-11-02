@@ -35,7 +35,7 @@ public class CustomerController {
     }
 
     // Accessible if you are an Admin OR the owner of the ID
-    @GetMapping("/{id}")
+    @GetMapping(value = "/{id}", produces = {org.springframework.http.MediaType.APPLICATION_JSON_VALUE, org.springframework.http.MediaType.APPLICATION_XML_VALUE})
     public ResponseEntity<CustomerDto> getCustomerById(@PathVariable UUID id, Authentication authentication) {
         verifyOwnership(id, authentication);
         return ResponseEntity.ok(customerService.getCustomerById(id));
