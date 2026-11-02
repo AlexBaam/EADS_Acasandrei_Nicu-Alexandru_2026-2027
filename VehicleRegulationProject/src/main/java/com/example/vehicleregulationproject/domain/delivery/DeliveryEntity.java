@@ -1,11 +1,12 @@
-package com.example.vehicleregulationproject.entity;
+package com.example.vehicleregulationproject.domain.delivery;
 
+import com.example.vehicleregulationproject.domain.customer.CustomerEntity;
 import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
 @Table(name = "deliveries")
-public class Delivery {
+public class DeliveryEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -13,7 +14,7 @@ public class Delivery {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "customer_id", nullable = false)
-    private Customer customer;
+    private CustomerEntity customer;
 
     @Column(nullable = false)
     private Double quantity;
@@ -24,11 +25,11 @@ public class Delivery {
     @Column(nullable = false)
     private Instant timestamp;
 
-    public Delivery() {
+    public DeliveryEntity() {
         this.timestamp = Instant.now();
     }
 
-    public Delivery(Customer customer, Double quantity, String notes) {
+    public DeliveryEntity(CustomerEntity customer, Double quantity, String notes) {
         this.customer = customer;
         this.quantity = quantity;
         this.notes = notes;
@@ -38,8 +39,8 @@ public class Delivery {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public Customer getCustomer() { return customer; }
-    public void setCustomer(Customer customer) { this.customer = customer; }
+    public CustomerEntity getCustomer() { return customer; }
+    public void setCustomer(CustomerEntity customer) { this.customer = customer; }
 
     public Double getQuantity() { return quantity; }
     public void setQuantity(Double quantity) { this.quantity = quantity; }

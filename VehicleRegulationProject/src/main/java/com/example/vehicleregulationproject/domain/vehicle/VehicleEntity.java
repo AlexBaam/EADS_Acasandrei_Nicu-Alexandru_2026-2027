@@ -1,10 +1,12 @@
-package com.example.vehicleregulationproject.entity;
+package com.example.vehicleregulationproject.domain.vehicle;
 
+import com.example.vehicleregulationproject.domain.depot.DepotEntity;
+import com.example.vehicleregulationproject.domain.driver.DriverEntity;
 import jakarta.persistence.*;
 
 @Entity
 @Table(name = "vehicles")
-public class Vehicle {
+public class VehicleEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,15 +23,15 @@ public class Vehicle {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "depot_id", nullable = false)
-    private Depot depot;
+    private DepotEntity depot;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "driver_id", unique = true)
-    private Driver driver;
+    private DriverEntity driver;
 
-    public Vehicle() {}
+    public VehicleEntity() {}
 
-    public Vehicle(String name, Double capacity, Depot depot) {
+    public VehicleEntity(String name, Double capacity, DepotEntity depot) {
         this.name = name;
         this.capacity = capacity;
         this.depot = depot;
@@ -48,11 +50,11 @@ public class Vehicle {
     public Boolean getAvailable() { return available; }
     public void setAvailable(Boolean available) { this.available = available; }
 
-    public Depot getDepot() { return depot; }
-    public void setDepot(Depot depot) { this.depot = depot; }
+    public DepotEntity getDepot() { return depot; }
+    public void setDepot(DepotEntity depot) { this.depot = depot; }
 
-    public Driver getDriver() { return driver; }
-    public void setDriver(Driver driver) { this.driver = driver; }
+    public DriverEntity getDriver() { return driver; }
+    public void setDriver(DriverEntity driver) { this.driver = driver; }
 
     @Override
     public String toString() {

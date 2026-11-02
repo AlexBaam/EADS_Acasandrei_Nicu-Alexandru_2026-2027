@@ -1,13 +1,14 @@
-package com.example.vehicleregulationproject.entity;
+package com.example.vehicleregulationproject.domain.depot;
 
 import com.example.vehicleregulationproject.common.Coordinates;
+import com.example.vehicleregulationproject.domain.vehicle.VehicleEntity;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "depots")
-public class Depot {
+public class DepotEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,11 +21,11 @@ public class Depot {
     private Coordinates coordinates;
 
     @OneToMany(mappedBy = "depot", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    private List<Vehicle> vehicles = new ArrayList<>();
+    private List<VehicleEntity> vehicles = new ArrayList<>();
 
-    public Depot() {}
+    public DepotEntity() {}
 
-    public Depot(String name, Coordinates coordinates) {
+    public DepotEntity(String name, Coordinates coordinates) {
         this.name = name;
         this.coordinates = coordinates;
     }
@@ -38,10 +39,10 @@ public class Depot {
     public Coordinates getCoordinates() { return coordinates; }
     public void setCoordinates(Coordinates coordinates) { this.coordinates = coordinates; }
 
-    public List<Vehicle> getVehicles() { return vehicles; }
-    public void setVehicles(List<Vehicle> vehicles) { this.vehicles = vehicles; }
+    public List<VehicleEntity> getVehicles() { return vehicles; }
+    public void setVehicles(List<VehicleEntity> vehicles) { this.vehicles = vehicles; }
 
-    public void addVehicle(Vehicle vehicle) {
+    public void addVehicle(VehicleEntity vehicle) {
         vehicles.add(vehicle);
         vehicle.setDepot(this);
     }

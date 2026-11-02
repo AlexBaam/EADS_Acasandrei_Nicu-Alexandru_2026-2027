@@ -1,28 +1,26 @@
-package com.example.vehicleregulationproject.advanced;
+package com.example.vehicleregulationproject.domain.delivery;
 
-import com.example.vehicleregulationproject.entity.Delivery;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
-import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import jakarta.persistence.criteria.Predicate;
 
-@Repository
-public class DeliveryRepositoryAdvancedImpl implements DeliveryRepositoryAdvanced{
+public class DeliveryRepositoryCustomImpl implements DeliveryRepositoryCustom {
+
     @PersistenceContext
     private EntityManager entityManager;
 
     @Override
-    public List<Delivery> searchDeliveries(Long customerId, Double minQuantity, Instant fromDate, Instant toDate) {
+    public List<DeliveryEntity> searchDeliveries(Long customerId, Double minQuantity, Instant fromDate, Instant toDate) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        CriteriaQuery<Delivery> query = cb.createQuery(Delivery.class);
-        Root<Delivery> delivery = query.from(Delivery.class);
+        CriteriaQuery<DeliveryEntity> query = cb.createQuery(DeliveryEntity.class);
+        Root<DeliveryEntity> delivery = query.from(DeliveryEntity.class);
 
         List<Predicate> predicates = new ArrayList<>();
 

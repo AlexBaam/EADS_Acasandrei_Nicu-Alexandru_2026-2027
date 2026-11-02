@@ -1,6 +1,7 @@
-package com.example.vehicleregulationproject;
+package com.example.vehicleregulationproject.benchmark;
 
-import com.example.vehicleregulationproject.service.DeliveryService;
+import com.example.vehicleregulationproject.VehicleRegulationProjectApplication;
+import com.example.vehicleregulationproject.domain.delivery.DeliveryService;
 import org.openjdk.jmh.annotations.*;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;

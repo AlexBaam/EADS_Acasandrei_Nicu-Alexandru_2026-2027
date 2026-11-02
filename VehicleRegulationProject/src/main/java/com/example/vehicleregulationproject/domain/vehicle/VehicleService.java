@@ -1,8 +1,6 @@
-package com.example.vehicleregulationproject.service;
+package com.example.vehicleregulationproject.domain.vehicle;
 
-import com.example.vehicleregulationproject.entity.Driver;
-import com.example.vehicleregulationproject.entity.Vehicle;
-import com.example.vehicleregulationproject.repository.VehicleRepository;
+import com.example.vehicleregulationproject.domain.driver.DriverEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,23 +18,23 @@ public class VehicleService {
     }
 
     @Transactional
-    public Vehicle save(Vehicle vehicle) {
+    public VehicleEntity save(VehicleEntity vehicle) {
         return vehicleRepository.save(vehicle);
     }
 
-    public List<Vehicle> findAll() {
+    public List<VehicleEntity> findAll() {
         return vehicleRepository.findAll();
     }
 
-    public Optional<Vehicle> findById(Long id) {
+    public Optional<VehicleEntity> findById(Long id) {
         return vehicleRepository.findById(id);
     }
 
-    public List<Vehicle> findAvailableWithMinCapacity(Double minCapacity) {
+    public List<VehicleEntity> findAvailableWithMinCapacity(Double minCapacity) {
         return vehicleRepository.findByAvailableTrueAndCapacityGreaterThanEqual(minCapacity);
     }
 
-    public List<Vehicle> findVehiclesWithDriverByDepot(Long depotId) {
+    public List<VehicleEntity> findVehiclesWithDriverByDepot(Long depotId) {
         return vehicleRepository.findVehiclesWithAssignedDriverByDepot(depotId);
     }
 
@@ -47,7 +45,7 @@ public class VehicleService {
     }
 
     @Transactional
-    public Vehicle assignDriver(Vehicle vehicle, Driver driver) {
+    public VehicleEntity assignDriver(VehicleEntity vehicle, DriverEntity driver) {
         vehicle.setDriver(driver);
         return vehicleRepository.save(vehicle);
     }

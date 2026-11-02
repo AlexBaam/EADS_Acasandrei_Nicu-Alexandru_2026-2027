@@ -1,9 +1,12 @@
 package com.example.vehicleregulationproject.runner;
 
 import com.example.vehicleregulationproject.common.Coordinates;
-import com.example.vehicleregulationproject.entity.*;
-import com.example.vehicleregulationproject.repository.*;
-import com.example.vehicleregulationproject.service.DeliveryService;
+import com.example.vehicleregulationproject.domain.customer.CustomerEntity;
+import com.example.vehicleregulationproject.domain.customer.CustomerRepository;
+import com.example.vehicleregulationproject.domain.delivery.DeliveryEntity;
+import com.example.vehicleregulationproject.domain.delivery.DeliveryRepository;
+import com.example.vehicleregulationproject.domain.delivery.DeliveryService;
+import com.example.vehicleregulationproject.domain.delivery.DeliveryDto;
 import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -17,11 +20,13 @@ import java.util.List;
 public class TestCommandLineRunner implements CommandLineRunner {
 
     private final CustomerRepository customerRepository;
+    private final DeliveryRepository deliveryRepository;
     private final DeliveryService deliveryService;
     private final Faker faker = new Faker();
 
-    public TestCommandLineRunner(CustomerRepository customerRepository, DeliveryService deliveryService) {
+    public TestCommandLineRunner(CustomerRepository customerRepository, DeliveryRepository deliveryRepository, DeliveryService deliveryService) {
         this.customerRepository = customerRepository;
+        this.deliveryRepository = deliveryRepository;
         this.deliveryService = deliveryService;
     }
 
@@ -29,11 +34,12 @@ public class TestCommandLineRunner implements CommandLineRunner {
     public void run(String... args) {
         System.out.println("Starting data seeding with DataFaker");
 
-        List<Customer> customers = new ArrayList<>();
+        List<CustomerEntity> customers = new ArrayList<>();
         for (int i = 0; i < 1000; i++) {
-            Customer c = new Customer(
+            CustomerEntity c = new CustomerEntity(
                     faker.name().fullName(),
                     faker.internet().emailAddress(),
+                    "password123", // Required by the new Person base class
                     faker.phoneNumber().cellPhone(),
                     faker.address().fullAddress(),
                     new Coordinates(
@@ -45,10 +51,10 @@ public class TestCommandLineRunner implements CommandLineRunner {
         }
         customerRepository.saveAll(customers);
 
-        List<Delivery> deliveries = new ArrayList<>();
+        List<DeliveryEntity> deliveries = new ArrayList<>();
         for (int i = 0; i < 5000; i++) {
-            Customer randomCustomer = customers.get(faker.random().nextInt(customers.size()));
-            Delivery d = new Delivery(
+            CustomerEntity randomCustomer = customers.get(faker.random().nextInt(customers.size()));
+            DeliveryEntity d = new DeliveryEntity(
                     randomCustomer,
                     faker.number().randomDouble(2, 10, 1000),
                     faker.lorem().sentence()
@@ -56,19 +62,21 @@ public class TestCommandLineRunner implements CommandLineRunner {
             d.setTimestamp(Instant.now().minus(faker.number().numberBetween(0, 30), ChronoUnit.DAYS));
             deliveries.add(d);
         }
-        deliveryService.saveAll(deliveries);
+        // Use the repository directly for raw database seeding
+        deliveryRepository.saveAll(deliveries);
         System.out.println("Data seeding complete");
 
         System.out.println("\nTesting Criteria API & Cache");
         Long testCustomerId = customers.get(0).getId();
 
         long start1 = System.currentTimeMillis();
-        List<Delivery> result1 = deliveryService.searchDeliveries(testCustomerId, 50.0, null, null);
+        // Updated to receive a List<DeliveryDto>
+        List<DeliveryDto> result1 = deliveryService.searchDeliveries(testCustomerId, 50.0, null, null);
         long end1 = System.currentTimeMillis();
         System.out.println("First read (Uncached) took: " + (end1 - start1) + " ms. Found: " + result1.size());
 
         long start2 = System.currentTimeMillis();
-        List<Delivery> result2 = deliveryService.searchDeliveries(testCustomerId, 50.0, null, null);
+        List<DeliveryDto> result2 = deliveryService.searchDeliveries(testCustomerId, 50.0, null, null);
         long end2 = System.currentTimeMillis();
         System.out.println("Second read (Cached) took: " + (end2 - start2) + " ms. Found: " + result2.size());
     }

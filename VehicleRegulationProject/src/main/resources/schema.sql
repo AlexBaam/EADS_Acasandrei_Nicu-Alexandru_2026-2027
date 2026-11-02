@@ -15,6 +15,8 @@ CREATE TABLE drivers (
                          id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                          name VARCHAR(150) NOT NULL,
                          email VARCHAR(150) NOT NULL UNIQUE,
+                         password VARCHAR(255) NOT NULL,
+                         role VARCHAR(50) NOT NULL,
                          phone VARCHAR(30) NOT NULL
 );
 
@@ -22,12 +24,13 @@ CREATE TABLE customers (
                            id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                            name VARCHAR(150) NOT NULL,
                            email VARCHAR(150) NOT NULL UNIQUE,
+                           password VARCHAR(255) NOT NULL,
+                           role VARCHAR(50) NOT NULL,
                            phone VARCHAR(30) NOT NULL,
                            address VARCHAR(255) NOT NULL,
                            latitude DOUBLE PRECISION NOT NULL,
                            longitude DOUBLE PRECISION NOT NULL
 );
-
 
 CREATE TABLE vehicles (
                           id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

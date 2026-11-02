@@ -1,7 +1,5 @@
-package com.example.vehicleregulationproject.service;
+package com.example.vehicleregulationproject.domain.depot;
 
-import com.example.vehicleregulationproject.entity.Depot;
-import com.example.vehicleregulationproject.repository.DepotRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,19 +17,19 @@ public class DepotService {
     }
 
     @Transactional
-    public Depot save(Depot depot) {
+    public DepotEntity save(DepotEntity depot) {
         return depotRepository.save(depot);
     }
 
-    public List<Depot> findAll() {
+    public List<DepotEntity> findAll() {
         return depotRepository.findAll();
     }
 
-    public Optional<Depot> findById(Long id) {
+    public Optional<DepotEntity> findById(Long id) {
         return depotRepository.findById(id);
     }
 
-    public Optional<Depot> findByName(String name) {
+    public Optional<DepotEntity> findByName(String name) {
         return depotRepository.findByName(name);
     }
 
