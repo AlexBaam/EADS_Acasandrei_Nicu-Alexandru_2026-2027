@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 public class TestCommandLineRunner implements CommandLineRunner {
@@ -73,7 +74,7 @@ public class TestCommandLineRunner implements CommandLineRunner {
 
         List<CustomerEntity> allCustomers = customerRepository.findAll();
         if (!allCustomers.isEmpty()) {
-            Long testCustomerId = allCustomers.get(0).getId();
+            UUID testCustomerId = allCustomers.get(0).getId();
 
             long start1 = System.currentTimeMillis();
             List<DeliveryDto> result1 = deliveryService.searchDeliveries(testCustomerId, 50.0, null, null);

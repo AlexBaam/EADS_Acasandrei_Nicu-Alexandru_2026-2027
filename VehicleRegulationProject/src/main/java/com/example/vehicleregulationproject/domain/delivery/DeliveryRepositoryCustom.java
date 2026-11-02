@@ -2,7 +2,8 @@ package com.example.vehicleregulationproject.domain.delivery;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 public interface DeliveryRepositoryCustom {
-    List<DeliveryEntity> searchDeliveries(Long customerId, Double minQuantity, Instant fromDate, Instant toDate);
+    List<DeliveryEntity> searchDeliveries(UUID customerId, Double minQuantity, Instant fromDate, Instant toDate);
 }

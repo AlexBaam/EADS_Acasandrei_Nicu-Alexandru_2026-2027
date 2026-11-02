@@ -5,6 +5,7 @@ import com.example.vehicleregulationproject.domain.vehicle.VehicleEntity;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "depots")
@@ -12,7 +13,7 @@ public class DepotEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private UUID id;
 
     @Column(nullable = false, length = 150)
     private String name;
@@ -30,8 +31,8 @@ public class DepotEntity {
         this.coordinates = coordinates;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public UUID getId() { return id; }
+    public void setId(UUID id) { this.id = id; }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

@@ -3,10 +3,12 @@ package com.example.vehicleregulationproject.domain.customer;
 import com.example.vehicleregulationproject.domain.delivery.DeliveryDto;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/customers")
@@ -23,22 +25,27 @@ public class CustomerController {
         return ResponseEntity.ok(customerService.getAllCustomers());
     }
 
-    @GetMapping("/me")
-    public ResponseEntity<CustomerDto> getMyProfile() {
-        Long currentUserId = 1L; // Placeholder for JWT security context
-        return ResponseEntity.ok(customerService.getCustomerById(currentUserId));
-    }
-
     @GetMapping("/{id}")
-    public ResponseEntity<CustomerDto> getCustomerById(@PathVariable Long id) {
+    public ResponseEntity<CustomerDto> getCustomerById(@PathVariable UUID id) {
         return ResponseEntity.ok(customerService.getCustomerById(id));
     }
 
-    // Advanced search endpoint
-    // Example usage: /api/customers/1/deliveries?minQuantity=50.0&fromDate=2023-01-01T00:00:00Z
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<CustomerDto> updateCustomer(@PathVariable UUID id, @RequestBody UpdateCustomerRequest request) {
+        return ResponseEntity.ok(customerService.updateCustomer(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteCustomer(@PathVariable UUID id) {
+        customerService.deleteCustomer(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/{id}/deliveries")
     public ResponseEntity<List<DeliveryDto>> searchCustomerDeliveries(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestParam(required = false) Double minQuantity,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant fromDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant toDate

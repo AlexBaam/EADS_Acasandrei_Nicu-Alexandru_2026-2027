@@ -1,9 +1,11 @@
 package com.example.vehicleregulationproject.domain.driver;
 
+import java.util.UUID;
+
 public record DriverDto(
-        Long id,
+        UUID id,
         String name,
         String email,
         String phone,
-        Long vehicleId
+        UUID vehicleId
 ) {}

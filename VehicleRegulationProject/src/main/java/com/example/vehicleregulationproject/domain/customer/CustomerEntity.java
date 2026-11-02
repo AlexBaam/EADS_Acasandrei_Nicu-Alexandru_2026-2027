@@ -25,7 +25,6 @@ public class CustomerEntity extends Person {
         super();
     }
 
-    // Updated constructor matching the new Person base class
     public CustomerEntity(String name, String email, String password, String phone, String address, Coordinates coordinates) {
         super(name, email, password, Role.CUSTOMER, phone);
         this.address = address;

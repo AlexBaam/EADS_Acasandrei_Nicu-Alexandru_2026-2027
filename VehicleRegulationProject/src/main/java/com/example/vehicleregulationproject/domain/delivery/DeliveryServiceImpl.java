@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -21,7 +22,7 @@ public class DeliveryServiceImpl implements DeliveryService {
     // Caching remains active here, but now returns safe DTOs
     @Override
     @Cacheable(value = "deliveriesCache", key = "{#customerId, #minQuantity, #fromDate, #toDate}")
-    public List<DeliveryDto> searchDeliveries(Long customerId, Double minQuantity, Instant fromDate, Instant toDate) {
+    public List<DeliveryDto> searchDeliveries(UUID customerId, Double minQuantity, Instant fromDate, Instant toDate) {
         return deliveryRepository.searchDeliveries(customerId, minQuantity, fromDate, toDate).stream()
                 .map(this::mapToDto)
                 .collect(Collectors.toList());

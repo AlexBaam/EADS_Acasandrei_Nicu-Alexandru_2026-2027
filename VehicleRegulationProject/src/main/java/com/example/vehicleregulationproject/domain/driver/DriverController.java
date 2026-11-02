@@ -4,6 +4,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/drivers")
@@ -21,7 +22,7 @@ public class DriverController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DriverDto> getDriverById(@PathVariable Long id) {
+    public ResponseEntity<DriverDto> getDriverById(@PathVariable UUID id) {
         return ResponseEntity.ok(driverService.getDriverById(id));
     }
 

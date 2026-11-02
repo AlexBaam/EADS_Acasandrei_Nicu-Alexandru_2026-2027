@@ -1,10 +1,11 @@
 package com.example.vehicleregulationproject.domain.delivery;
 
 import java.time.Instant;
+import java.util.UUID;
 
 public record DeliveryDto(
-        Long id,
-        Long customerId,
+        UUID id,
+        UUID customerId,
         Double quantity,
         String notes,
         Instant timestamp

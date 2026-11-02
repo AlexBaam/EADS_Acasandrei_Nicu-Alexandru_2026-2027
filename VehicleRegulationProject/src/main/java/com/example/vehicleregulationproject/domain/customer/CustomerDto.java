@@ -2,8 +2,10 @@ package com.example.vehicleregulationproject.domain.customer;
 
 import com.example.vehicleregulationproject.common.Coordinates;
 
+import java.util.UUID;
+
 public record CustomerDto(
-        Long id,
+        UUID id,
         String name,
         String email,
         String phone,

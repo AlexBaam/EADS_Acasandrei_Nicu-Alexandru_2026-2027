@@ -10,6 +10,7 @@ import jakarta.persistence.criteria.Root;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class DeliveryRepositoryCustomImpl implements DeliveryRepositoryCustom {
 
@@ -17,7 +18,7 @@ public class DeliveryRepositoryCustomImpl implements DeliveryRepositoryCustom {
     private EntityManager entityManager;
 
     @Override
-    public List<DeliveryEntity> searchDeliveries(Long customerId, Double minQuantity, Instant fromDate, Instant toDate) {
+    public List<DeliveryEntity> searchDeliveries(UUID customerId, Double minQuantity, Instant fromDate, Instant toDate) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<DeliveryEntity> query = cb.createQuery(DeliveryEntity.class);
         Root<DeliveryEntity> delivery = query.from(DeliveryEntity.class);

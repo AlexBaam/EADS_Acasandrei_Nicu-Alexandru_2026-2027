@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,7 +31,7 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public CustomerDto getCustomerById(Long id) {
+    public CustomerDto getCustomerById(UUID id) {
         CustomerEntity customer = customerRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Customer not found with id: " + id));
         return mapToDto(customer);
@@ -44,8 +45,30 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public List<DeliveryDto> searchCustomerDeliveries(Long customerId, Double minQuantity, Instant fromDate, Instant toDate) {
-        // Ensure customer exists first (optional but good practice)
+    @Transactional
+    public CustomerDto updateCustomer(UUID id, UpdateCustomerRequest request) {
+        CustomerEntity customer = customerRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Customer not found with id: " + id));
+
+        customer.setName(request.name());
+        customer.setPhone(request.phone());
+        customer.setAddress(request.address());
+        customer.setCoordinates(request.coordinates());
+
+        return mapToDto(customerRepository.save(customer));
+    }
+
+    @Override
+    @Transactional
+    public void deleteCustomer(UUID id) {
+        if (!customerRepository.existsById(id)) {
+            throw new RuntimeException("Customer not found with id: " + id);
+        }
+        customerRepository.deleteById(id);
+    }
+
+    @Override
+    public List<DeliveryDto> searchCustomerDeliveries(UUID customerId, Double minQuantity, Instant fromDate, Instant toDate) {
         getCustomerById(customerId);
 
         List<DeliveryEntity> deliveries = deliveryRepository.searchDeliveries(customerId, minQuantity, fromDate, toDate);

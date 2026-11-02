@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,7 +25,7 @@ public class DriverServiceImpl implements DriverService {
     }
 
     @Override
-    public DriverDto getDriverById(Long id) {
+    public DriverDto getDriverById(UUID id) {
         DriverEntity driver = driverRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Driver not found with id: " + id));
         return mapToDto(driver);
@@ -45,7 +46,7 @@ public class DriverServiceImpl implements DriverService {
     }
 
     private DriverDto mapToDto(DriverEntity driver) {
-        Long vehicleId = (driver.getVehicle() != null) ? driver.getVehicle().getId() : null;
+        UUID vehicleId = (driver.getVehicle() != null) ? driver.getVehicle().getId() : null;
         return new DriverDto(
                 driver.getId(),
                 driver.getName(),

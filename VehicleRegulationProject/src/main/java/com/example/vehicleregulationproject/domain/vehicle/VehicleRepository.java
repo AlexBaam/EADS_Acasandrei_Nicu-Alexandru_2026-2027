@@ -5,20 +5,19 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Repository
-public interface VehicleRepository extends JpaRepository<VehicleEntity, Long> {
+public interface VehicleRepository extends JpaRepository<VehicleEntity, UUID> {
 
     List<VehicleEntity> findByAvailableTrueAndCapacityGreaterThanEqual(Double capacity);
 
     @Query("SELECT v FROM VehicleEntity v JOIN FETCH v.driver d WHERE v.depot.id = :depotId")
-    List<VehicleEntity> findVehiclesWithAssignedDriverByDepot(@Param("depotId") Long depotId);
+    List<VehicleEntity> findVehiclesWithAssignedDriverByDepot(@Param("depotId") UUID depotId);
 
     @Modifying
-    @Transactional
     @Query("UPDATE VehicleEntity v SET v.available = :status WHERE v.id = :vehicleId")
-    int updateAvailabilityStatus(@Param("vehicleId") Long vehicleId, @Param("status") Boolean status);
+    int updateAvailabilityStatus(@Param("vehicleId") UUID vehicleId, @Param("status") Boolean status);
 }
