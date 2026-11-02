@@ -32,5 +32,7 @@ public class VehicleRegulationProjectApplication {
                 contextPath,
                 String.join(", ", activeProfiles)
         );
+
+        log.info("http://localhost:8080/swagger-ui.html");
     }
 }

@@ -1,0 +1,8 @@
+@PostMapping
+    @PreAuthorize("hasRole('ADMIN') or @environment.getProperty('spring.profiles.active') == 'dev'")
+    public ResponseEntity<VehicleDto> createVehicle(@RequestBody CreateVehicleRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(vehicleService.createVehicle(request));
+    }
+
+
+    Create vehucle post mapping ptr vehicle controller
