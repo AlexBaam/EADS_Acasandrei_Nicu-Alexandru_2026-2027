@@ -1,4 +1,4 @@
-package com.example.vehicleregulationproject.domain.customer;
+package com.example.vehicleregulationproject.domain.user.customer;
 
 import com.example.vehicleregulationproject.domain.delivery.DeliveryDto;
 import org.springframework.format.annotation.DateTimeFormat;

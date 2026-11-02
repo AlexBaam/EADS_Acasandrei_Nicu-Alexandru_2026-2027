@@ -1,14 +1,17 @@
 package com.example.vehicleregulationproject.runner;
 
 import com.example.vehicleregulationproject.common.Coordinates;
-import com.example.vehicleregulationproject.domain.customer.CustomerEntity;
-import com.example.vehicleregulationproject.domain.customer.CustomerRepository;
+import com.example.vehicleregulationproject.common.Role;
+import com.example.vehicleregulationproject.domain.user.common.UserEntity;
+import com.example.vehicleregulationproject.domain.user.customer.CustomerEntity;
+import com.example.vehicleregulationproject.domain.user.customer.CustomerRepository;
 import com.example.vehicleregulationproject.domain.delivery.DeliveryEntity;
 import com.example.vehicleregulationproject.domain.delivery.DeliveryRepository;
 import com.example.vehicleregulationproject.domain.delivery.DeliveryService;
 import com.example.vehicleregulationproject.domain.delivery.DeliveryDto;
 import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -23,12 +26,17 @@ public class TestCommandLineRunner implements CommandLineRunner {
     private final CustomerRepository customerRepository;
     private final DeliveryRepository deliveryRepository;
     private final DeliveryService deliveryService;
+    private final PasswordEncoder passwordEncoder;
     private final Faker faker = new Faker();
 
-    public TestCommandLineRunner(CustomerRepository customerRepository, DeliveryRepository deliveryRepository, DeliveryService deliveryService) {
+    public TestCommandLineRunner(CustomerRepository customerRepository,
+                                 DeliveryRepository deliveryRepository,
+                                 DeliveryService deliveryService,
+                                 PasswordEncoder passwordEncoder) {
         this.customerRepository = customerRepository;
         this.deliveryRepository = deliveryRepository;
         this.deliveryService = deliveryService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -36,13 +44,20 @@ public class TestCommandLineRunner implements CommandLineRunner {
         if (customerRepository.count() == 0) {
             System.out.println("Database is empty. Starting data seeding with DataFaker...");
 
+            String defaultPassword = passwordEncoder.encode("password123");
+
             List<CustomerEntity> customers = new ArrayList<>();
             for (int i = 0; i < 1000; i++) {
-                CustomerEntity c = new CustomerEntity(
+                UserEntity user = new UserEntity(
                         faker.name().fullName(),
-                        faker.internet().emailAddress(),
-                        "password123",
-                        faker.phoneNumber().cellPhone(),
+                        faker.internet().emailAddress() + UUID.randomUUID().toString().substring(0, 5), // Ensure unique emails
+                        defaultPassword,
+                        Role.CUSTOMER,
+                        faker.phoneNumber().cellPhone()
+                );
+
+                CustomerEntity c = new CustomerEntity(
+                        user,
                         faker.address().fullAddress(),
                         new Coordinates(
                                 Double.valueOf(faker.address().latitude()),

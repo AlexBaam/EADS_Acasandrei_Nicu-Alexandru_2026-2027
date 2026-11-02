@@ -1,7 +1,7 @@
 package com.example.vehicleregulationproject.domain.vehicle;
 
 import com.example.vehicleregulationproject.domain.depot.DepotEntity;
-import com.example.vehicleregulationproject.domain.driver.DriverEntity;
+import com.example.vehicleregulationproject.domain.user.driver.DriverEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

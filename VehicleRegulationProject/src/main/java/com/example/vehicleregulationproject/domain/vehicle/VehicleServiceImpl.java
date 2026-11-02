@@ -1,7 +1,7 @@
 package com.example.vehicleregulationproject.domain.vehicle;
 
-import com.example.vehicleregulationproject.domain.driver.DriverEntity;
-import com.example.vehicleregulationproject.domain.driver.DriverRepository;
+import com.example.vehicleregulationproject.domain.user.driver.DriverEntity;
+import com.example.vehicleregulationproject.domain.user.driver.DriverRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

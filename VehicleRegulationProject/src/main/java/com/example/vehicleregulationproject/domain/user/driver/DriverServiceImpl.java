@@ -1,4 +1,4 @@
-package com.example.vehicleregulationproject.domain.driver;
+package com.example.vehicleregulationproject.domain.user.driver;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +33,7 @@ public class DriverServiceImpl implements DriverService {
 
     @Override
     public DriverDto getDriverByEmail(String email) {
-        DriverEntity driver = driverRepository.findByEmail(email)
+        DriverEntity driver = driverRepository.findByUserEmail(email)
                 .orElseThrow(() -> new RuntimeException("Driver not found with email: " + email));
         return mapToDto(driver);
     }
@@ -45,13 +45,36 @@ public class DriverServiceImpl implements DriverService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    @Transactional
+    public DriverDto updateDriver(UUID id, UpdateDriverRequest request) {
+        DriverEntity driver = driverRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Driver not found with id: " + id));
+
+        // Update the central user profile fields
+        driver.getUser().setName(request.name());
+        driver.getUser().setPhone(request.phone());
+
+        return mapToDto(driverRepository.save(driver));
+    }
+
+    @Override
+    @Transactional
+    public void deleteDriver(UUID id) {
+        if (!driverRepository.existsById(id)) {
+            throw new RuntimeException("Driver not found with id: " + id);
+        }
+        driverRepository.deleteById(id);
+    }
+
     private DriverDto mapToDto(DriverEntity driver) {
         UUID vehicleId = (driver.getVehicle() != null) ? driver.getVehicle().getId() : null;
+
         return new DriverDto(
                 driver.getId(),
-                driver.getName(),
-                driver.getEmail(),
-                driver.getPhone(),
+                driver.getUser().getName(),
+                driver.getUser().getEmail(),
+                driver.getUser().getPhone(),
                 vehicleId
         );
     }

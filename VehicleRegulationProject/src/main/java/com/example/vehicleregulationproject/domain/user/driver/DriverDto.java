@@ -1,4 +1,4 @@
-package com.example.vehicleregulationproject.domain.driver;
+package com.example.vehicleregulationproject.domain.user.driver;
 
 import java.util.UUID;
 

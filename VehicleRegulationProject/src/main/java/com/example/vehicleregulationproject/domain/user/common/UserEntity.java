@@ -1,18 +1,22 @@
-package com.example.vehicleregulationproject.common;
+package com.example.vehicleregulationproject.domain.user.common;
 
+import com.example.vehicleregulationproject.common.Role;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.UUID;
 
+@Entity
+@Table(name = "users")
 @Getter
 @Setter
-@MappedSuperclass
-public abstract class Person {
+@NoArgsConstructor
+public class UserEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(nullable = false, length = 150)
@@ -25,15 +29,13 @@ public abstract class Person {
     private String password;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 50)
     private Role role;
 
     @Column(nullable = false, length = 30)
     private String phone;
 
-    protected Person() {}
-
-    protected Person(String name, String email, String password, Role role, String phone) {
+    public UserEntity(String name, String email, String password, Role role, String phone) {
         this.name = name;
         this.email = email;
         this.password = password;

@@ -1,8 +1,10 @@
 package com.example.vehicleregulationproject.domain.auth;
 
 import com.example.vehicleregulationproject.common.Coordinates;
-import com.example.vehicleregulationproject.domain.customer.CustomerEntity;
-import com.example.vehicleregulationproject.domain.customer.CustomerRepository;
+import com.example.vehicleregulationproject.common.Role;
+import com.example.vehicleregulationproject.domain.user.common.UserEntity;
+import com.example.vehicleregulationproject.domain.user.customer.CustomerEntity;
+import com.example.vehicleregulationproject.domain.user.customer.CustomerRepository;
 import com.example.vehicleregulationproject.security.CustomUserDetailsService;
 import com.example.vehicleregulationproject.security.JwtService;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -10,6 +12,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
@@ -28,16 +31,24 @@ public class AuthService {
         this.userDetailsService = userDetailsService;
     }
 
+    @Transactional
     public MessageResponse registerCustomer(RegisterCustomerRequest request) {
-        CustomerEntity customer = new CustomerEntity(
+        UserEntity newUser = new UserEntity(
                 request.name(),
                 request.email(),
                 passwordEncoder.encode(request.password()),
-                request.phone(),
+                Role.CUSTOMER,
+                request.phone()
+        );
+
+        CustomerEntity customer = new CustomerEntity(
+                newUser,
                 request.address(),
                 new Coordinates(0.0, 0.0)
         );
+
         customerRepository.save(customer);
+
         return new MessageResponse("Customer registered successfully");
     }
 

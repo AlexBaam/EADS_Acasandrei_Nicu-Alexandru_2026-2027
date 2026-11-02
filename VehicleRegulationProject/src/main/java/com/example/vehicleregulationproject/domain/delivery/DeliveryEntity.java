@@ -1,6 +1,6 @@
 package com.example.vehicleregulationproject.domain.delivery;
 
-import com.example.vehicleregulationproject.domain.customer.CustomerEntity;
+import com.example.vehicleregulationproject.domain.user.customer.CustomerEntity;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;

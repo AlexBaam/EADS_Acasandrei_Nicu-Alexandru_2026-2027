@@ -1,4 +1,4 @@
-package com.example.vehicleregulationproject.domain.customer;
+package com.example.vehicleregulationproject.domain.user.customer;
 
 import com.example.vehicleregulationproject.domain.delivery.DeliveryDto;
 import com.example.vehicleregulationproject.domain.delivery.DeliveryEntity;
@@ -39,7 +39,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public CustomerDto getCustomerByEmail(String email) {
-        CustomerEntity customer = customerRepository.findByEmail(email)
+        CustomerEntity customer = customerRepository.findByUserEmail(email)
                 .orElseThrow(() -> new RuntimeException("Customer not found with email: " + email));
         return mapToDto(customer);
     }
@@ -50,8 +50,9 @@ public class CustomerServiceImpl implements CustomerService {
         CustomerEntity customer = customerRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Customer not found with id: " + id));
 
-        customer.setName(request.name());
-        customer.setPhone(request.phone());
+        customer.getUser().setName(request.name());
+        customer.getUser().setPhone(request.phone());
+
         customer.setAddress(request.address());
         customer.setCoordinates(request.coordinates());
 
@@ -87,9 +88,9 @@ public class CustomerServiceImpl implements CustomerService {
     private CustomerDto mapToDto(CustomerEntity customer) {
         return new CustomerDto(
                 customer.getId(),
-                customer.getName(),
-                customer.getEmail(),
-                customer.getPhone(),
+                customer.getUser().getName(),
+                customer.getUser().getEmail(),
+                customer.getUser().getPhone(),
                 customer.getAddress(),
                 customer.getCoordinates()
         );

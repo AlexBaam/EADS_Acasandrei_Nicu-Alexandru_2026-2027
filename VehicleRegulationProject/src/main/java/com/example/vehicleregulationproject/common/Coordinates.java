@@ -2,7 +2,11 @@ package com.example.vehicleregulationproject.common;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
 @Embeddable
 public class Coordinates {
 
@@ -18,12 +22,6 @@ public class Coordinates {
         this.latitude = latitude;
         this.longitude = longitude;
     }
-
-    public Double getLatitude() { return latitude; }
-    public void setLatitude(Double latitude) { this.latitude = latitude; }
-
-    public Double getLongitude() { return longitude; }
-    public void setLongitude(Double longitude) { this.longitude = longitude; }
 
     @Override
     public String toString() {
