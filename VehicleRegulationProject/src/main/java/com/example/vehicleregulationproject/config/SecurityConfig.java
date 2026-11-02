@@ -21,6 +21,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.configure(http))    // Enables Cross-Origin requests from frontend
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()           // Anyone can login/register
                         .requestMatchers("/api/customers/**").authenticated()  // Must be logged in
                         .anyRequest().authenticated()
