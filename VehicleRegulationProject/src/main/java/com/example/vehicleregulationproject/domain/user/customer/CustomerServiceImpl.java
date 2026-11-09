@@ -25,21 +25,21 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public List<CustomerDto> getAllCustomers() {
+    public List<CustomerDtoV1> getAllCustomers() {
         return customerRepository.findAll().stream()
                 .map(this::mapToDto)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public CustomerDto getCustomerById(UUID id) {
+    public CustomerDtoV1 getCustomerById(UUID id) {
         CustomerEntity customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + id));
         return mapToDto(customer);
     }
 
     @Override
-    public CustomerDto getCustomerByEmail(String email) {
+    public CustomerDtoV1 getCustomerByEmail(String email) {
         CustomerEntity customer = customerRepository.findByUserEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with email: " + email));
         return mapToDto(customer);
@@ -47,7 +47,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional
-    public CustomerDto updateCustomer(UUID id, UpdateCustomerRequest request) {
+    public CustomerDtoV1 updateCustomer(UUID id, UpdateCustomerRequest request) {
         CustomerEntity customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + id));
 
@@ -86,8 +86,8 @@ public class CustomerServiceImpl implements CustomerService {
                 .collect(Collectors.toList());
     }
 
-    private CustomerDto mapToDto(CustomerEntity customer) {
-        return new CustomerDto(
+    private CustomerDtoV1 mapToDto(CustomerEntity customer) {
+        return new CustomerDtoV1(
                 customer.getId(),
                 customer.getUser().getName(),
                 customer.getUser().getEmail(),

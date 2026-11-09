@@ -6,11 +6,11 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CustomerService {
-    List<CustomerDto> getAllCustomers();
-    CustomerDto getCustomerById(UUID id);
-    CustomerDto getCustomerByEmail(String email);
+    List<CustomerDtoV1> getAllCustomers();
+    CustomerDtoV1 getCustomerById(UUID id);
+    CustomerDtoV1 getCustomerByEmail(String email);
 
-    CustomerDto updateCustomer(UUID id, UpdateCustomerRequest request);
+    CustomerDtoV1 updateCustomer(UUID id, UpdateCustomerRequest request);
     void deleteCustomer(UUID id);
 
     // For advanced

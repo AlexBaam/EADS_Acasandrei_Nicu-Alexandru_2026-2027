@@ -7,43 +7,49 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/customers")
-public class CustomerController {
+@RequestMapping("/api/v1/customers")
+public class CustomerControllerV1 {
 
     private final CustomerService customerService;
 
-    public CustomerController(CustomerService customerService) {
+    public CustomerControllerV1(CustomerService customerService) {
         this.customerService = customerService;
     }
 
     @GetMapping("/me")
-    public ResponseEntity<CustomerDto> getMyProfile(Authentication authentication) {
-        CustomerDto myProfile = customerService.getCustomerByEmail(authentication.getName());
+    public ResponseEntity<CustomerDtoV1> getMyProfile(Authentication authentication) {
+        CustomerDtoV1 myProfile = customerService.getCustomerByEmail(authentication.getName());
         return ResponseEntity.ok(myProfile);
     }
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<CustomerDto>> getAllCustomers() {
+    public ResponseEntity<List<CustomerDtoV1>> getAllCustomers() {
         return ResponseEntity.ok(customerService.getAllCustomers());
     }
 
     // Accessible if you are an Admin OR the owner of the ID
     @GetMapping(value = "/{id}", produces = {org.springframework.http.MediaType.APPLICATION_JSON_VALUE, org.springframework.http.MediaType.APPLICATION_XML_VALUE})
-    public ResponseEntity<CustomerDto> getCustomerById(@PathVariable UUID id, Authentication authentication) {
+    public ResponseEntity<CustomerDtoV1> getCustomerById(@PathVariable UUID id, Authentication authentication) {
         verifyOwnership(id, authentication);
-        return ResponseEntity.ok(customerService.getCustomerById(id));
+        CustomerDtoV1 customerDto = customerService.getCustomerById(id);
+
+        customerDto.add(linkTo(methodOn(CustomerControllerV1.class).getCustomerById(id, authentication)).withSelfRel());
+        customerDto.add(linkTo(methodOn(CustomerControllerV1.class).searchCustomerDeliveries(id, null, null, null, authentication)).withRel("deliveries"));
+
+        return ResponseEntity.ok(customerDto);
     }
 
     // Accessible if you are an Admin OR the owner of the ID
     @PutMapping("/{id}")
-    public ResponseEntity<CustomerDto> updateCustomer(@PathVariable UUID id, @RequestBody UpdateCustomerRequest request, Authentication authentication) {
+    public ResponseEntity<CustomerDtoV1> updateCustomer(@PathVariable UUID id, @RequestBody UpdateCustomerRequest request, Authentication authentication) {
         verifyOwnership(id, authentication);
         return ResponseEntity.ok(customerService.updateCustomer(id, request));
     }
@@ -80,8 +86,8 @@ public class CustomerController {
         }
 
         // For regular users, check if their authenticated email matches the customer's email
-        CustomerDto customer = customerService.getCustomerById(customerId);
-        if (!customer.email().equals(authentication.getName())) {
+        CustomerDtoV1 customer = customerService.getCustomerById(customerId);
+        if (!customer.getEmail().equals(authentication.getName())) {
             throw new AccessDeniedException("You do not have permission to access or modify this customer profile.");
         }
     }
