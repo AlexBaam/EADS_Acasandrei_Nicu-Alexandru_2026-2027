@@ -1,6 +1,7 @@
 package com.example.vehicleregulationproject.config;
 
 import com.example.vehicleregulationproject.security.JwtAuthenticationFilter;
+import com.example.vehicleregulationproject.security.KeycloakJwtAuthenticationConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -16,12 +17,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
 import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity // Allows @PreAuthorize("hasRole('ADMIN')") on controllers
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
@@ -42,11 +42,11 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
         if (isDev) {
-            // In DEV: Permit all requests, BUT still run the JWT filter so Authentication isn't null if a token is sent!
+            // In DEV: Permit all requests, BUT still run the JWT filters so Authentication isn't null if a token is sent!
             http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                     .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         } else {
-            // In PROD: Enforce full security rules and JWT filter
+            // In PROD: Enforce full security rules, custom JWT filter, and Keycloak/OIDC Resource Server support
             http.authorizeHttpRequests(auth -> auth
                             .requestMatchers(
                                     "/",
@@ -55,6 +55,9 @@ public class SecurityConfig {
                                     "/swagger-ui.html",
                                     "/v3/api-docs/**").permitAll()
                             .anyRequest().authenticated()
+                    )
+                    .oauth2ResourceServer(oauth2 -> oauth2
+                            .jwt(jwt -> jwt.jwtAuthenticationConverter(new KeycloakJwtAuthenticationConverter()))
                     )
                     .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         }

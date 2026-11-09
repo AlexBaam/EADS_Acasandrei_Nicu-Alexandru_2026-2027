@@ -1,10 +1,11 @@
 package com.example.vehicleregulationproject.domain.auth;
 
 public record AuthResponse(
-        String token,
+        String accessToken,
+        String refreshToken,
         String type
 ) {
-    public AuthResponse(String token) {
-        this(token, "Bearer");
+    public AuthResponse(String accessToken, String refreshToken) {
+        this(accessToken, refreshToken, "Bearer");
     }
 }

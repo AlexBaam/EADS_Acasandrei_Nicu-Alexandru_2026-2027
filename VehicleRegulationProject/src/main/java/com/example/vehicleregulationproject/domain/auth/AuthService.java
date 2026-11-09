@@ -2,7 +2,10 @@ package com.example.vehicleregulationproject.domain.auth;
 
 import com.example.vehicleregulationproject.common.Coordinates;
 import com.example.vehicleregulationproject.common.Role;
+import com.example.vehicleregulationproject.domain.token.RefreshTokenRepository;
+import com.example.vehicleregulationproject.domain.token.RefreshTokenService;
 import com.example.vehicleregulationproject.domain.user.common.UserEntity;
+import com.example.vehicleregulationproject.domain.user.common.UserRepository;
 import com.example.vehicleregulationproject.domain.user.customer.CustomerEntity;
 import com.example.vehicleregulationproject.domain.user.customer.CustomerRepository;
 import com.example.vehicleregulationproject.exception.DuplicateEmailException;
@@ -21,17 +24,32 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final CustomUserDetailsService userDetailsService;
+    private final RefreshTokenService refreshTokenService;
 
-    public AuthService(CustomerRepository customerRepository, PasswordEncoder passwordEncoder, JwtService jwtService, AuthenticationManager authenticationManager, CustomUserDetailsService userDetailsService) {
+    public AuthService(
+            CustomerRepository customerRepository,
+            UserRepository userRepository,
+            RefreshTokenRepository refreshTokenRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            AuthenticationManager authenticationManager,
+            CustomUserDetailsService userDetailsService,
+            RefreshTokenService refreshTokenService
+    ) {
         this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.authenticationManager = authenticationManager;
         this.userDetailsService = userDetailsService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @Transactional
@@ -69,7 +87,14 @@ public class AuthService {
         }
 
         UserDetails user = userDetailsService.loadUserByUsername(request.email());
-        String token = jwtService.generateToken(user);
-        return new AuthResponse(token);
+        String accessToken = jwtService.generateToken(user);
+        return new AuthResponse(accessToken, refreshTokenService.createRefreshToken(request.email()).getToken());
+    }
+
+    @Transactional
+    public void logout(String email) {
+        UserEntity user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        refreshTokenRepository.deleteByUser(user);
     }
 }
