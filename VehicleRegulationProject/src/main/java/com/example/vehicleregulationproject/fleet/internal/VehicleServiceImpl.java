@@ -1,5 +1,7 @@
 package com.example.vehicleregulationproject.fleet.internal;
 
+import com.example.vehicleregulationproject.shared.ResourceNotFoundException;
+
 import com.example.vehicleregulationproject.fleet.CreateVehicleRequest;
 import com.example.vehicleregulationproject.fleet.UpdateVehicleRequest;
 import com.example.vehicleregulationproject.fleet.VehicleDto;
@@ -38,14 +40,14 @@ public class VehicleServiceImpl implements VehicleService {
     @Override
     public VehicleDto getVehicleById(UUID id) {
         VehicleEntity vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Vehicle not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found with id: " + id));
         return mapToDto(vehicle);
     }
 
     @Override
     public VehicleDto getVehicleByDriverId(UUID driverId) {
         VehicleEntity vehicle = vehicleRepository.findByDriverId(driverId)
-                .orElseThrow(() -> new RuntimeException("No vehicle assigned to driver with id: " + driverId));
+                .orElseThrow(() -> new ResourceNotFoundException("No vehicle assigned to driver with id: " + driverId));
         return mapToDto(vehicle);
     }
 
@@ -53,7 +55,7 @@ public class VehicleServiceImpl implements VehicleService {
     @Transactional
     public VehicleDto createVehicle(CreateVehicleRequest request) {
         DepotEntity depot = depotRepository.findById(request.depotId())
-                .orElseThrow(() -> new RuntimeException("Depot not found with id: " + request.depotId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Depot not found with id: " + request.depotId()));
 
         VehicleEntity vehicle = new VehicleEntity(request.name(), request.capacity(), depot);
         return mapToDto(vehicleRepository.save(vehicle));
@@ -63,7 +65,7 @@ public class VehicleServiceImpl implements VehicleService {
     @Transactional
     public VehicleDto updateVehicle(UUID id, UpdateVehicleRequest request) {
         VehicleEntity vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Vehicle not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found with id: " + id));
 
         vehicle.setName(request.name());
         vehicle.setCapacity(request.capacity());
@@ -78,7 +80,7 @@ public class VehicleServiceImpl implements VehicleService {
     @Transactional
     public void deleteVehicle(UUID id) {
         if (!vehicleRepository.existsById(id)) {
-            throw new RuntimeException("Vehicle not found with id: " + id);
+            throw new ResourceNotFoundException("Vehicle not found with id: " + id);
         }
         vehicleRepository.deleteById(id);
     }
@@ -110,10 +112,10 @@ public class VehicleServiceImpl implements VehicleService {
     @Transactional
     public VehicleDto assignDriver(UUID vehicleId, UUID driverId) {
         VehicleEntity vehicle = vehicleRepository.findById(vehicleId)
-                .orElseThrow(() -> new RuntimeException("Vehicle not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found"));
 
         DriverEntity driver = driverRepository.findById(driverId)
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Driver not found"));
 
         vehicle.setDriver(driver);
         return mapToDto(vehicleRepository.save(vehicle));

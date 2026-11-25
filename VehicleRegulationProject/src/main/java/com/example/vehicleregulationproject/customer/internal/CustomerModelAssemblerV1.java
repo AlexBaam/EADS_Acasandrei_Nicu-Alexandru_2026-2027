@@ -18,6 +18,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
  *  successor-version -> the same customer in v2 (helps clients migrate, see API_VERSIONING.md)
  */
 @Component
+@SuppressWarnings("deprecation") // links to the deprecated v1 controller on purpose
 public class CustomerModelAssemblerV1 implements RepresentationModelAssembler<CustomerDtoV1, CustomerDtoV1> {
 
     @Override

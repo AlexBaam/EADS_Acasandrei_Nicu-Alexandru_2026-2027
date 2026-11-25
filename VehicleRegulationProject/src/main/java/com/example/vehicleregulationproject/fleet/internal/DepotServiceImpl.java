@@ -1,5 +1,7 @@
 package com.example.vehicleregulationproject.fleet.internal;
 
+import com.example.vehicleregulationproject.shared.ResourceNotFoundException;
+
 import com.example.vehicleregulationproject.fleet.DepotDto;
 import com.example.vehicleregulationproject.fleet.DepotRequest;
 import com.example.vehicleregulationproject.fleet.DepotService;
@@ -31,7 +33,7 @@ public class DepotServiceImpl implements DepotService {
     @Override
     public DepotDto getDepotById(UUID id) {
         DepotEntity depot = depotRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Depot not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Depot not found with id: " + id));
         return mapToDto(depot);
     }
 
@@ -46,7 +48,7 @@ public class DepotServiceImpl implements DepotService {
     @Transactional
     public DepotDto updateDepot(UUID id, DepotRequest request) {
         DepotEntity depot = depotRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Depot not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Depot not found with id: " + id));
 
         depot.setName(request.name());
         depot.setCoordinates(request.coordinates());
@@ -58,7 +60,7 @@ public class DepotServiceImpl implements DepotService {
     @Transactional
     public void deleteDepot(UUID id) {
         if (!depotRepository.existsById(id)) {
-            throw new RuntimeException("Depot not found with id: " + id);
+            throw new ResourceNotFoundException("Depot not found with id: " + id);
         }
         depotRepository.deleteById(id);
     }

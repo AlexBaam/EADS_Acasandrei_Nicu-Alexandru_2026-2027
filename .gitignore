@@ -25,3 +25,5 @@ replay_pid*
 
 # Lab patch files (applied locally, not part of the project)
 *.patch
+
+.idea

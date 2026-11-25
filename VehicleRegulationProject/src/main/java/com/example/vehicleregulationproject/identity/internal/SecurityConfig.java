@@ -13,21 +13,36 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
 import java.util.Arrays;
 
+/**
+ * Request flow (both profiles):
+ *
+ *   Authorization: Bearer <token>
+ *        │
+ *        ▼
+ *   BearerTokenAuthenticationFilter  (Spring's OAuth2 resource server)
+ *        │  reads "iss" → TrustedIssuers picks the verifier (VROS HS256 or Keycloak RS256)
+ *        │  valid   → SecurityContext = that user + roles
+ *        │  invalid → 401 immediately (even on public URLs: a bad token is never ignored)
+ *        ▼
+ *   [dev only] DevAuthenticationFilter: no token at all → fake ADMIN
+ *        ▼
+ *   URL rules (authorizeHttpRequests)  →  method rules (@PreAuthorize)  →  controller
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtAuthFilter;
+    private final TrustedIssuers trustedIssuers;
     private final Environment env;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthFilter, Environment env) {
-        this.jwtAuthFilter = jwtAuthFilter;
+    public SecurityConfig(TrustedIssuers trustedIssuers, Environment env) {
+        this.trustedIssuers = trustedIssuers;
         this.env = env;
     }
 
@@ -36,39 +51,34 @@ public class SecurityConfig {
         boolean isDev = Arrays.asList(env.getActiveProfiles()).contains("dev");
 
         http
-                .csrf(AbstractHttpConfigurer::disable)
+                .csrf(AbstractHttpConfigurer::disable)   // stateless API with bearer tokens, no cookies
                 .cors(Customizer.withDefaults())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .oauth2ResourceServer(oauth2 -> oauth2.authenticationManagerResolver(trustedIssuers.resolver()));
 
         if (isDev) {
-            // In DEV: bypass security.
-            // 1) permitAll() switches off URL security.
-            // 2) DevAuthenticationFilter switches off method security (@PreAuthorize) by logging
-            //    token-less requests in as a fake ADMIN. A real JWT, if sent, still wins.
+            // DEV: bypass security, but a token that IS sent is still verified and used,
+            // so role rules can be tested in dev by sending a real token.
             String devUser = env.getProperty("vros.seed.admin.email", "dev-admin");
             http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-                    .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-                    .addFilterBefore(new DevAuthenticationFilter(devUser), AnonymousAuthenticationFilter.class);
+                    .addFilterAfter(new DevAuthenticationFilter(devUser), BearerTokenAuthenticationFilter.class);
         } else {
-            // In PROD: Enforce full security rules, custom JWT filter, and Keycloak/OIDC Resource Server support
+            // PROD: only login/refresh/register, the welcome page and the API docs are public.
             http.authorizeHttpRequests(auth -> auth
-                            .requestMatchers(
-                                    "/",
-                                    "/api/auth/**",
-                                    "/swagger-ui/**",
-                                    "/swagger-ui.html",
-                                    "/v3/api-docs/**").permitAll()
-                            .anyRequest().authenticated()
-                    )
-                    .oauth2ResourceServer(oauth2 -> oauth2
-                            .jwt(jwt -> jwt.jwtAuthenticationConverter(new KeycloakJwtAuthenticationConverter()))
-                    )
-                    .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                    .requestMatchers(
+                            "/",
+                            "/api/auth/**",
+                            "/swagger-ui/**",
+                            "/swagger-ui.html",
+                            "/v3/api-docs/**").permitAll()
+                    .anyRequest().authenticated()
+            );
         }
 
         return http.build();
     }
 
+    /** Used only by POST /api/auth/login to check e-mail + password (DaoAuthenticationProvider + BCrypt). */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();

@@ -1,58 +1,108 @@
 package com.example.vehicleregulationproject.identity.internal;
 
 import com.example.vehicleregulationproject.identity.UserEntity;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.Base64;
+import java.util.HexFormat;
 
+/**
+ * Refresh tokens: long-lived (7 days), OPAQUE (a random string, not a JWT), stored server-side.
+ *
+ * Why two tokens?
+ *   access token  – short (15 min), self-contained JWT, checked on EVERY request without the DB,
+ *                   but cannot be revoked -> keep it short so a stolen one is useless quickly.
+ *   refresh token – long, checked only at /api/auth/refresh, lives in the DB -> can be revoked
+ *                   (logout deletes it) and rotated.
+ *
+ * ROTATION: every successful refresh issues a NEW refresh token and invalidates the old one.
+ * A refresh token therefore works exactly once. If an attacker steals one and uses it, the real
+ * user's next refresh fails (their token was already replaced) and they must log in again,
+ * which kills the attacker's session too. Without rotation a stolen token works for 7 days.
+ */
 @Service
 public class RefreshTokenService {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
     private final JwtService jwtService;
+    private final Duration refreshTokenTtl;
 
-    public RefreshTokenService(RefreshTokenRepository refreshTokenRepository, UserRepository userRepository, JwtService jwtService) {
+    public RefreshTokenService(RefreshTokenRepository refreshTokenRepository,
+                               UserRepository userRepository,
+                               JwtService jwtService,
+                               @Value("${vros.security.jwt.refresh-token-ttl}") String refreshTokenTtl) {
         this.refreshTokenRepository = refreshTokenRepository;
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.refreshTokenTtl = Duration.parse(refreshTokenTtl); // e.g. P7D = 7 days
     }
 
+    /** Called at login. Returns the RAW token (sent to the client once); only its hash is stored. */
     @Transactional
-    public RefreshTokenEntity createRefreshToken(String email) {
+    public String issueFor(String email) {
         UserEntity user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new InvalidRefreshTokenException("User not found"));
 
-        Optional<RefreshTokenEntity> existingTokenOpt = refreshTokenRepository.findByUser(user);
-
-        RefreshTokenEntity refreshToken;
-        if (existingTokenOpt.isPresent()) {
-            refreshToken = existingTokenOpt.get();
-            refreshToken.setToken(UUID.randomUUID().toString());
-            refreshToken.setExpiryDate(Instant.now().plusMillis(1000L * 60 * 60 * 24 * 7)); // 7 days
-        } else {
-            refreshToken = new RefreshTokenEntity();
-            refreshToken.setUser(user);
-            refreshToken.setToken(UUID.randomUUID().toString());
-            refreshToken.setExpiryDate(Instant.now().plusMillis(1000L * 60 * 60 * 24 * 7)); // 7 days
-        }
-
-        return refreshTokenRepository.save(refreshToken);
+        RefreshTokenEntity entity = refreshTokenRepository.findByUser(user).orElseGet(() -> {
+            RefreshTokenEntity e = new RefreshTokenEntity();
+            e.setUser(user);
+            return e;
+        });
+        return storeNewToken(entity);
     }
 
-    public String refreshAccessToken(String requestRefreshToken) {
-        RefreshTokenEntity tokenEntity = refreshTokenRepository.findByToken(requestRefreshToken)
-                .orElseThrow(() -> new RuntimeException("Refresh token is not in database!"));
+    /** Called at /api/auth/refresh: validates the old token, ROTATES it, returns new access + refresh tokens. */
+    @Transactional
+    public AuthResponse rotate(String presentedToken) {
+        if (presentedToken == null || presentedToken.isBlank()) {
+            throw new InvalidRefreshTokenException("Refresh token is missing");
+        }
+        RefreshTokenEntity entity = refreshTokenRepository.findByTokenHash(hash(presentedToken))
+                .orElseThrow(() -> new InvalidRefreshTokenException(
+                        "Refresh token is invalid or was already used. Please log in again."));
 
-        if (tokenEntity.getExpiryDate().compareTo(Instant.now()) < 0) {
-            refreshTokenRepository.delete(tokenEntity);
-            throw new RuntimeException("Refresh token was expired. Please make a new signin request");
+        if (entity.getExpiryDate().isBefore(Instant.now())) {
+            refreshTokenRepository.delete(entity);
+            throw new InvalidRefreshTokenException("Refresh token expired. Please log in again.");
         }
 
-        SecurityUser securityUser = new SecurityUser(tokenEntity.getUser());
-        return jwtService.generateToken(securityUser);
+        String newRefreshToken = storeNewToken(entity); // the presented token stops working here
+        String newAccessToken = jwtService.generateAccessToken(new SecurityUser(entity.getUser()));
+        return new AuthResponse(newAccessToken, newRefreshToken, jwtService.accessTokenTtlSeconds());
+    }
+
+    private String storeNewToken(RefreshTokenEntity entity) {
+        byte[] bytes = new byte[32]; // 256 random bits: impossible to guess
+        RANDOM.nextBytes(bytes);
+        String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+
+        entity.setTokenHash(hash(rawToken));
+        entity.setExpiryDate(Instant.now().plus(refreshTokenTtl));
+        refreshTokenRepository.save(entity);
+        return rawToken;
+    }
+
+    /**
+     * SHA-256 is enough here (no salt / BCrypt needed): unlike passwords, the token is 256 random
+     * bits, so there is nothing to brute-force or look up in a dictionary.
+     */
+    static String hash(String rawToken) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(rawToken.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
     }
 }

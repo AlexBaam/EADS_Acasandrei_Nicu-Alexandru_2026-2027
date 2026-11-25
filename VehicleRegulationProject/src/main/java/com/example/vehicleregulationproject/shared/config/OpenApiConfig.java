@@ -1,6 +1,11 @@
 package com.example.vehicleregulationproject.shared.config;
 
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.security.OAuthFlow;
+import io.swagger.v3.oas.annotations.security.OAuthFlows;
+import io.swagger.v3.oas.annotations.security.OAuthScope;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import io.swagger.v3.oas.models.info.Info;
 import org.springdoc.core.models.GroupedOpenApi;
@@ -8,12 +13,26 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+// Swagger UI sends the token of whichever scheme you "Authorize" with
+@OpenAPIDefinition(security = {@SecurityRequirement(name = "BearerAuth"), @SecurityRequirement(name = "Keycloak")})
 @SecurityScheme(
         name = "BearerAuth",
         type = SecuritySchemeType.HTTP,
         scheme = "bearer",
         bearerFormat = "JWT",
-        description = "Paste your JWT token here to authenticate requests."
+        description = "Option 1: paste an accessToken from POST /api/auth/login (VROS's own login)."
+)
+@SecurityScheme(
+        name = "Keycloak",
+        type = SecuritySchemeType.OAUTH2,
+        description = "Option 2: log in through Keycloak (OpenID Connect, Authorization Code flow with PKCE). "
+                + "Client id: vros-swagger. Users: admin / driver / customer (see docs/SECURITY.md).",
+        flows = @OAuthFlows(authorizationCode = @OAuthFlow(
+                authorizationUrl = "${vros.security.keycloak.issuer-uri}/protocol/openid-connect/auth",
+                tokenUrl = "${vros.security.keycloak.issuer-uri}/protocol/openid-connect/token",
+                scopes = {@OAuthScope(name = "openid", description = "OpenID Connect login"),
+                          @OAuthScope(name = "email", description = "e-mail claim (VROS identifies users by e-mail)")}
+        ))
 )
 public class OpenApiConfig {
 

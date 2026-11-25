@@ -128,6 +128,12 @@
             <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
         </dependency>
 
+        <!-- Kafka (Lab 7): KafkaTemplate to publish, @KafkaListener to consume -->
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
+
         <!-- Spring Modulith (Lab 8): module model, @ApplicationModule, @ApplicationModuleListener -->
         <dependency>
             <groupId>org.springframework.modulith</groupId>

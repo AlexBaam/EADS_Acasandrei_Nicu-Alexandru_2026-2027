@@ -1,6 +1,5 @@
 package com.example.vehicleregulationproject.identity.internal;
 
-import com.example.vehicleregulationproject.identity.UserEntity;
 import com.example.vehicleregulationproject.shared.InvalidCredentialsException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -51,14 +50,17 @@ public class AuthService {
         }
 
         UserDetails user = userDetailsService.loadUserByUsername(request.email());
-        String accessToken = jwtService.generateToken(user);
-        return new AuthResponse(accessToken, refreshTokenService.createRefreshToken(request.email()).getToken());
+        String accessToken = jwtService.generateAccessToken(user);              // 15 min, JWT
+        String refreshToken = refreshTokenService.issueFor(request.email());   // 7 days, opaque, hashed in DB
+        return new AuthResponse(accessToken, refreshToken, jwtService.accessTokenTtlSeconds());
     }
 
+    /**
+     * Revokes the user's refresh token. The current ACCESS token keeps working until it expires
+     * (max 15 min) – that is the trade-off of stateless JWTs. The client should also discard it.
+     */
     @Transactional
     public void logout(String email) {
-        UserEntity user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        refreshTokenRepository.deleteByUser(user);
+        userRepository.findByEmail(email).ifPresent(refreshTokenRepository::deleteByUser);
     }
 }

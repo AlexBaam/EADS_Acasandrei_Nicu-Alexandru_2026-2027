@@ -3,6 +3,7 @@ package com.example.vehicleregulationproject.identity.internal;
 import com.example.vehicleregulationproject.shared.MessageResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,13 +27,14 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refreshToken(@RequestBody RefreshTokenRequest request) {
-        String newAccessToken = refreshTokenService.refreshAccessToken(request.refreshToken());
-        return ResponseEntity.ok(new AuthResponse(newAccessToken, request.refreshToken()));
+        // Rotation: the response contains a NEW refresh token; the one in the request is now dead.
+        return ResponseEntity.ok(refreshTokenService.rotate(request.refreshToken()));
     }
 
     @PostMapping("/logout")
     public ResponseEntity<MessageResponse> logout(org.springframework.security.core.Authentication authentication) {
-        if (authentication != null && authentication.isAuthenticated()) {
+        // /api/auth/** is public, so an anonymous caller arrives here too: nothing to revoke then.
+        if (authentication != null && !(authentication instanceof AnonymousAuthenticationToken)) {
             authService.logout(authentication.getName());
         }
         return ResponseEntity.ok(new MessageResponse("Logged out successfully"));

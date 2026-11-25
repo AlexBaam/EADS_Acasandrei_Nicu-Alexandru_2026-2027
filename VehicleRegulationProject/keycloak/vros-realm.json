@@ -1,0 +1,76 @@
+{
+  "realm": "vros",
+  "displayName": "Vehicle Routing Optimization System",
+  "enabled": true,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+
+  "roles": {
+    "realm": [
+      { "name": "ADMIN",    "description": "Manages fleet, deliveries, all customers" },
+      { "name": "DRIVER",   "description": "Sees own vehicle and routes" },
+      { "name": "CUSTOMER", "description": "Sees and edits own profile and deliveries" }
+    ]
+  },
+
+  "clients": [
+    {
+      "clientId": "vros-swagger",
+      "name": "VROS Swagger UI (browser)",
+      "description": "Public client: a browser app cannot keep a secret. Authorization Code flow + PKCE.",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:8080/swagger-ui/oauth2-redirect.html"],
+      "webOrigins": ["http://localhost:8080"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    },
+    {
+      "clientId": "vros-cli",
+      "name": "VROS command line (curl / Postman)",
+      "description": "DEMO ONLY: Resource Owner Password flow, so tokens can be fetched with curl.",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true
+    }
+  ],
+
+  "users": [
+    {
+      "username": "admin",
+      "email": "admin@vros.local",
+      "emailVerified": true,
+      "firstName": "System",
+      "lastName": "Admin",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "admin123", "temporary": false }],
+      "realmRoles": ["ADMIN"]
+    },
+    {
+      "username": "driver",
+      "email": "driver@vros.local",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Driver",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "driver123", "temporary": false }],
+      "realmRoles": ["DRIVER"]
+    },
+    {
+      "username": "customer",
+      "email": "customer@vros.local",
+      "emailVerified": true,
+      "firstName": "Kc",
+      "lastName": "Customer",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "customer123", "temporary": false }],
+      "realmRoles": ["CUSTOMER"]
+    }
+  ]
+}

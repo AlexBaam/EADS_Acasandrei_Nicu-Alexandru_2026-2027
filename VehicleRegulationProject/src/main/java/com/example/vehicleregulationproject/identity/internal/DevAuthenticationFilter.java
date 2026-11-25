@@ -20,7 +20,7 @@ import java.util.List;
  * This makes the dev profile bypass BOTH security layers:
  *  - URL security (already permitAll in dev)
  *  - method security (@PreAuthorize), which permitAll does NOT switch off.
- * If a real JWT is sent, JwtAuthenticationFilter runs first and that real user is kept,
+ * If a real JWT is sent (own or Keycloak), the resource server filter runs first and that real user is kept,
  * so you can still test role rules in dev by sending a token.
  */
 public class DevAuthenticationFilter extends OncePerRequestFilter {
