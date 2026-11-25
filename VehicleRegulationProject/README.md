@@ -26,6 +26,16 @@ Enterprise Architectures labs 4–8, 2026-2027 – Acasandrei Nicu-Alexandru.
 
 ## Running
 
+**One command** (from the repository root): checks JDK 17, Docker and PostgreSQL, starts the
+containers, waits for Kafka, starts VROS, waits until it answers, then starts the worker.
+Ctrl+C stops both applications (`--stop-docker` also stops the containers).
+
+```bash
+./start-vros.sh
+```
+
+**Or step by step:**
+
 ```bash
 # 1. infrastructure: Keycloak :8180, Kafka :9092, Kafka UI :8085
 cd VehicleRegulationProject
