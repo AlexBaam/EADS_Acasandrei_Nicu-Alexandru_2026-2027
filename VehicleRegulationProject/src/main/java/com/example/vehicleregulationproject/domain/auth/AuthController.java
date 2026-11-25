@@ -29,11 +29,6 @@ public class AuthController {
         return ResponseEntity.ok(authService.registerCustomer(request));
     }
 
-    @GetMapping("/debug-auth")
-    public ResponseEntity<java.util.Collection<? extends org.springframework.security.core.GrantedAuthority>> debugAuth(org.springframework.security.core.Authentication auth) {
-        return ResponseEntity.ok(auth.getAuthorities());
-    }
-
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refreshToken(@RequestBody RefreshTokenRequest request) {
         String newAccessToken = refreshTokenService.refreshAccessToken(request.refreshToken());

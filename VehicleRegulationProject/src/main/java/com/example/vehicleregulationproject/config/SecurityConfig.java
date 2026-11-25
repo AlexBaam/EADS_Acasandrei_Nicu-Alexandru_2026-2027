@@ -1,5 +1,6 @@
 package com.example.vehicleregulationproject.config;
 
+import com.example.vehicleregulationproject.security.DevAuthenticationFilter;
 import com.example.vehicleregulationproject.security.JwtAuthenticationFilter;
 import com.example.vehicleregulationproject.security.KeycloakJwtAuthenticationConverter;
 import org.springframework.context.annotation.Bean;
@@ -16,6 +17,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import java.util.Arrays;
 
@@ -42,9 +44,14 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
         if (isDev) {
-            // In DEV: Permit all requests, BUT still run the JWT filters so Authentication isn't null if a token is sent!
+            // In DEV: bypass security.
+            // 1) permitAll() switches off URL security.
+            // 2) DevAuthenticationFilter switches off method security (@PreAuthorize) by logging
+            //    token-less requests in as a fake ADMIN. A real JWT, if sent, still wins.
+            String devUser = env.getProperty("vros.seed.admin.email", "dev-admin");
             http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-                    .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                    .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                    .addFilterBefore(new DevAuthenticationFilter(devUser), AnonymousAuthenticationFilter.class);
         } else {
             // In PROD: Enforce full security rules, custom JWT filter, and Keycloak/OIDC Resource Server support
             http.authorizeHttpRequests(auth -> auth
