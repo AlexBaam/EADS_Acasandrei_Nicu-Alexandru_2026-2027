@@ -22,7 +22,8 @@ import java.util.UUID;
  * existed: a dependency cycle. Now only delivery -> customer remains.
  */
 @RestController
-@RequestMapping("/api/v1/customers/{customerId}/deliveries")
+// Same handler under both API versions: the delivery list looks the same in v1 and v2.
+@RequestMapping({"/api/v1/customers/{customerId}/deliveries", "/api/v2/customers/{customerId}/deliveries"})
 public class CustomerDeliveriesController {
 
     private final DeliveryService deliveryService;

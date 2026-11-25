@@ -38,7 +38,9 @@ public class OpenApiConfig {
                         .addOpenApiCustomizer(openApi -> openApi.info(new Info()
                                 .title("Vehicle Regulation API (v1)")
                                 .version("1.0")
-                                .description("Legacy API endpoints. **DEPRECATED**: Scheduled for sunset.")
+                                .description("Legacy API endpoints. **DEPRECATED** since 1 Dec 2026, **sunset 30 Jun 2027**. "
+                                        + "Every response carries Deprecation, Sunset and Link (successor-version) headers. "
+                                        + "See docs/API_VERSIONING.md for the migration guide.")
                         ))
                         .build();
         }

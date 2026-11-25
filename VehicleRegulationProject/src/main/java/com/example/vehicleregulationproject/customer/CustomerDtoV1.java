@@ -4,9 +4,12 @@ import com.example.vehicleregulationproject.shared.Coordinates;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.hateoas.RepresentationModel;
+import org.springframework.hateoas.server.core.Relation;
 import java.util.UUID;
 
 @JacksonXmlRootElement(localName = "customer")
+// HAL names: a list of these is rendered as "_embedded": { "customers": [ ... ] }
+@Relation(collectionRelation = "customers", itemRelation = "customer")
 public class CustomerDtoV1 extends RepresentationModel<CustomerDtoV1> {
 
         @NotNull
