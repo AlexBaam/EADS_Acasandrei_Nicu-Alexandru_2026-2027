@@ -102,7 +102,8 @@ DLT ─► DeadLetterListener: logs it and publishes status FAILED to .solutions
 **Publishing after commit.** VROS publishes the request in an `AFTER_COMMIT` transactional event
 listener, so the worker never receives a job that VROS rolled back. The remaining gap (commit
 succeeded, VROS crashed before publishing → job stays PENDING) is the *dual-write problem*, solved
-with the Spring Modulith event publication registry / transactional outbox in Lab 8 Advanced.
+with a transactional outbox such as the Spring Modulith event publication registry
+(Lab 8 Advanced – not implemented yet, see IMPLEMENTATION_REPORT.md, section 8).
 
 ## 6. REST API (VROS)
 
@@ -120,7 +121,7 @@ cd VehicleRegulationProject && docker compose up -d     # Kafka on 9092, Kafka U
 ./mvnw spring-boot:run                                  # terminal 1: VROS
 cd ../OptimizationWorker && ./mvnw spring-boot:run      # terminal 2: the worker
 ```
-Then create a scenario and submit it (see the lab walkthrough). In Kafka UI open *Topics* to see
+Then create a scenario and submit it (`POST /api/scenarios`, then `POST /api/optimization/jobs`). In Kafka UI open *Topics* to see
 the messages, and *Consumers* to see the groups `vros-api` and `optimization-workers` with their lag.
 
 Tests: `OptimizationWorker/./mvnw test` runs `NearestNeighbourSolverTest` and
