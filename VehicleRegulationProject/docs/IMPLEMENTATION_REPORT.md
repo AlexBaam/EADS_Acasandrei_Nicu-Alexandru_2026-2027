@@ -9,7 +9,7 @@ Scope of this round of work (branch `labs-5-8`, starting from commit `86d3f0f`):
 | 5 – REST | Advanced | **done** (Flyway, HATEOAS, versioning + migration strategy) |
 | 6 – Security | Advanced | **done** (access + refresh tokens, Keycloak/OIDC) – plus fixes to Homework items |
 | 7 – Messaging | Compulsory + Homework | **done** (Kafka, OptimizationWorker, solver, endpoints, retry + DLT) |
-| 7 – Messaging | Advanced | not done (async thread pool, consumer-group scaling, WebSocket/STOMP) |
+| 7 – Messaging | Advanced | **done** (`@Async` thread pool with back-pressure, partitions + consumer groups + Kafka metrics + load test, WebSocket/STOMP live progress) – code delivered, see section 6.1 for its verification status |
 | 8 – Modulith | Compulsory + Homework | **done** (modules, internal packages, allowed dependencies, domain event, module tests) |
 | 8 – Modulith | Advanced | not done (event publication registry, named interfaces, generated diagrams) |
 
@@ -172,7 +172,7 @@ temporal decoupling (the worker can be offline), load levelling and independent 
 |---|---|
 | Message broker | Kafka 3.8.1, KRaft mode, Docker Compose; Kafka UI on 8085 |
 | Separate project `OptimizationWorker` | sibling Maven project, Spring Boot without web server, own copies of the message records |
-| VROS publishes requests | `OptimizationRequestPublisher` → `vros.optimization.requests` (3 partitions, key = scenario id), **after commit** (`@TransactionalEventListener`); the message is a self-contained snapshot (depot, vehicles, deliveries with coordinates) built by `ProblemBuilder` |
+| VROS publishes requests | `OptimizationRequestPublisher` → `vros.optimization.requests` (3 partitions, key = job id), **after commit** (`@TransactionalEventListener`); the message is a self-contained snapshot (depot, vehicles, deliveries with coordinates) built by `ProblemBuilder` |
 | Worker consumes and acknowledges | `OptimizationRequestListener` (group `optimization-workers`) → `vros.optimization.acks` |
 | Greedy nearest-neighbour VRP solver | `NearestNeighbourSolver`: largest vehicle first; repeatedly the nearest unserved delivery that still fits; back to the depot; leftovers reported as unassigned. Haversine distances (`GeoDistance`) |
 | Worker publishes solutions, VROS consumes | `ResultPublisher` (waits for the broker: `send().get()`) → `vros.optimization.solutions` → `OptimizationResultListener` (group `vros-api`) → `OptimizationJobUpdater` (idempotent: duplicates and out-of-order messages ignored) |
@@ -191,6 +191,19 @@ Database: `V5__optimization_jobs`. Message formats and reliability discussion:
   it picked the nearer Pacurari (300) over Nicolina (400) and never reconsiders.
 - Simulated failure: job `FAILED` about 2.5 s later (3 attempts with 1 s backoff, then DLT).
 
+### 6.1 Lab 7 – Advanced
+
+| Requirement | Implementation |
+|---|---|
+| Async solving, worker keeps accepting messages, thread-pool limit | `@EnableAsync`; `AsyncConfig` → `ThreadPoolTaskExecutor` "optimizationExecutor" (`worker.async.pool-size=2`); `OptimizationTask.solve()` is `@Async` and returns a `CompletableFuture`; the listener only acks, validates and hands over. `SolverSlots` (semaphore, `pool-size + max-waiting`) makes the listener wait when the worker is full, so records stay in Kafka instead of being rejected. Solver-thread failures are copied to the DLT by hand → `FAILED` as before |
+| Kafka scalability features + throughput metrics | 3 partitions, key = job id (even spread), consumer group `optimization-workers` shared by all worker instances (rebalancing on start/stop); broadcast group `vros-live-<uuid>` per VROS instance for progress; `WorkerStats` logs every 30 s partitions, jobs/min, avg solve time, peak parallelism and Kafka client metrics (`records-consumed-rate`, `records-lag-max`, `fetch-latency-avg`, `record-send-rate`); `scripts/load_test.py` measures end-to-end throughput and jobs per worker |
+| WebSocket + STOMP progress broadcast | Worker → `vros.optimization.progress` (STARTED, SOLVING n%); VROS `OptimizationProgressListener` + `JobUpdatesBroadcaster` → STOMP `/topic/optimization/jobs` and `/topic/optimization/jobs/{id}` (PENDING, ACKNOWLEDGED, RUNNING, COMPLETED, FAILED); `WebSocketConfig` endpoint `/ws`; client page `/live/optimization.html` |
+
+Test: `AsyncProcessingTests` (embedded Kafka; pool 2, 4 jobs of ~1.5 s): job 2 acknowledged before
+job 1's solution, peak parallelism exactly 2, all 4 completed, progress published.
+Verification on the real setup: to be filled in after running the demo (1 vs 2 workers, live page).
+Details: [MESSAGING.md](MESSAGING.md), section 8.
+
 ---
 
 ## 7. Tests overview
@@ -204,6 +217,7 @@ Database: `V5__optimization_jobs`. Message formats and reliability discussion:
 | VROS | `VehicleRegulationProjectApplicationTests` | full context starts (needs PostgreSQL + Kafka) |
 | Worker | `NearestNeighbourSolverTest` | solver correctness, capacity, distances |
 | Worker | `RetryAndDeadLetterTests` | ack + solution; 3 attempts → DLT → FAILED |
+| Worker | `AsyncProcessingTests` | background solving, pool limit respected, listener not blocked, progress events |
 
 Run: `./mvnw clean test` in each project (VROS tests need the local PostgreSQL; worker tests need
 nothing).
@@ -212,9 +226,9 @@ nothing).
 
 ## 8. Not done (future work)
 
-- **Lab 7 Advanced**: `@Async` solving on a bounded thread pool in the worker; two workers in one
-  consumer group sharing the 3 partitions (or exactly-once semantics) with throughput metrics;
-  WebSocket/STOMP progress events broadcast by VROS.
+- **Lab 7 Advanced – possible improvements**: commit the Kafka offset only after the solution is
+  sent (async acks), so a crash mid-solve re-delivers the job; STOMP broker relay and
+  authenticated WebSocket subscriptions for several VROS instances in production.
 - **Lab 8 Advanced**: persistent event publication registry (transactional outbox – would also make
   publishing optimization requests reliable), `@NamedInterface` + a test detecting a boundary
   violation, generated module documentation/diagrams (`Documenter`).

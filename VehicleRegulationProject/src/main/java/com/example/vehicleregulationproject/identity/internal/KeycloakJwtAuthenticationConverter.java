@@ -55,3 +55,4 @@ public class KeycloakJwtAuthenticationConverter implements Converter<Jwt, Abstra
                 .collect(Collectors.toSet());
     }
 }
+cd

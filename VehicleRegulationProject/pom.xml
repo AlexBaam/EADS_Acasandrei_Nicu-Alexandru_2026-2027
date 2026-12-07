@@ -134,6 +134,12 @@
             <artifactId>spring-kafka</artifactId>
         </dependency>
 
+        <!-- WebSocket + STOMP (Lab 7 Advanced): live job progress pushed to browsers -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
         <!-- Spring Modulith (Lab 8): module model, @ApplicationModule, @ApplicationModuleListener -->
         <dependency>
             <groupId>org.springframework.modulith</groupId>

@@ -17,8 +17,10 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * The opposite gap remains (commit OK, app crashes before sending -> job stuck in PENDING);
  * that "dual write" problem is solved properly with the transactional outbox in Phase 6.
  *
- * The record KEY is the scenario id: Kafka sends all records with the same key to the same
- * partition, so jobs of one scenario are processed in order.
+ * The record KEY is the job id. Kafka picks the partition from the key (hash % 3), so jobs are
+ * spread evenly over the 3 partitions and therefore over up to 3 worker instances in the
+ * consumer group (Lab 7 Advanced). Jobs are independent, so no ordering between them is needed.
+ * (With the scenario id as key, every job of the same scenario went to ONE partition = ONE worker.)
  */
 @Component
 public class OptimizationRequestPublisher {
@@ -40,7 +42,7 @@ public class OptimizationRequestPublisher {
     @TransactionalEventListener // default phase = AFTER_COMMIT
     public void publish(OptimizationRequestedMessage message) throws JsonProcessingException {
         String json = objectMapper.writeValueAsString(message);
-        kafkaTemplate.send(topic, message.scenarioId().toString(), json)
+        kafkaTemplate.send(topic, message.jobId().toString(), json)
                 .whenComplete((result, ex) -> {
                     if (ex != null) {
                         log.error("Could not publish optimization job {}", message.jobId(), ex);

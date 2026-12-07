@@ -27,6 +27,12 @@ public class KafkaTopicsConfig {
         return TopicBuilder.name(name).partitions(3).replicas(1).build();
     }
 
+    /** Lab 7 Advanced: the worker's progress events (also declared by the worker; whoever starts first creates it). */
+    @Bean
+    NewTopic optimizationProgressTopic(@Value("${vros.kafka.topics.progress}") String name) {
+        return TopicBuilder.name(name).partitions(3).replicas(1).build();
+    }
+
     @Bean
     RecordMessageConverter jsonMessageConverter(ObjectMapper objectMapper) {
         return new JsonMessageConverter(objectMapper);
