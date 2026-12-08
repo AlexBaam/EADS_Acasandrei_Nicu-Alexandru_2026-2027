@@ -33,8 +33,21 @@ import java.util.UUID;
 @Component
 public class NearestNeighbourSolver {
 
+    /** Called after every delivery placed on a route (Lab 7 Advanced: progress events). */
+    @FunctionalInterface
+    public interface ProgressListener {
+        void onProgress(int placed, int total);
+    }
+
     public SolverResult solve(Location depot, List<VehicleSpec> vehicles, List<DeliverySpec> deliveries) {
+        return solve(depot, vehicles, deliveries, (placed, total) -> { });
+    }
+
+    public SolverResult solve(Location depot, List<VehicleSpec> vehicles, List<DeliverySpec> deliveries,
+                              ProgressListener progress) {
         List<DeliverySpec> remaining = new ArrayList<>(deliveries);
+        int total = deliveries.size();
+        int placed = 0;
 
         // Deterministic order: same input -> same output (important for tests and debugging)
         List<VehicleSpec> fleet = vehicles.stream()
@@ -43,7 +56,7 @@ public class NearestNeighbourSolver {
                 .toList();
 
         List<SolverResult.VehicleRoute> routes = new ArrayList<>();
-        double total = 0;
+        double totalKm = 0;
 
         for (VehicleSpec vehicle : fleet) {
             double lat = depot.latitude(), lon = depot.longitude();
@@ -61,17 +74,18 @@ public class NearestNeighbourSolver {
                 remaining.remove(next);
                 lat = next.latitude();
                 lon = next.longitude();
+                progress.onProgress(++placed, total);
             }
 
             if (!stops.isEmpty()) {
                 distance += GeoDistance.km(lat, lon, depot.latitude(), depot.longitude()); // back to the depot
                 routes.add(new SolverResult.VehicleRoute(vehicle.id(), List.copyOf(stops), load, round(distance)));
-                total += distance;
+                totalKm += distance;
             }
         }
 
         List<UUID> unassigned = remaining.stream().map(DeliverySpec::id).toList();
-        return new SolverResult(List.copyOf(routes), unassigned, round(total));
+        return new SolverResult(List.copyOf(routes), unassigned, round(totalKm));
     }
 
     private static DeliverySpec nearestThatFits(double lat, double lon, double freeCapacity, List<DeliverySpec> candidates) {

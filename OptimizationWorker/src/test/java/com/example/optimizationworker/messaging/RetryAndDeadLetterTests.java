@@ -31,7 +31,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 })
 @EmbeddedKafka(partitions = 3,
         topics = {"vros.optimization.requests", "vros.optimization.acks",
-                  "vros.optimization.solutions", "vros.optimization.requests.DLT"},
+                  "vros.optimization.solutions", "vros.optimization.requests.DLT",
+                  "vros.optimization.progress"},
         bootstrapServersProperty = "spring.kafka.bootstrap-servers")
 class RetryAndDeadLetterTests {
 

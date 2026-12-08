@@ -11,6 +11,9 @@
 #
 # Usage:   ./start-vros.sh            normal start
 #          ./start-vros.sh --stop-docker   also stop the Docker containers on Ctrl+C
+#          WORKER_SOLVER_SIMULATEDDELAYMS=4000 ./start-vros.sh
+#                                     demo mode: every job takes ~4 s, so progress bars and
+#                                     parallel solving are visible (env vars reach both apps)
 # Logs:    logs/vros.log, logs/worker.log
 # =====================================================================================
 set -euo pipefail
@@ -176,6 +179,7 @@ step "5/5 Everything is running"
 cat <<EOF
   VROS API      http://localhost:8080
   Swagger UI    http://localhost:8080/swagger-ui.html
+  Live jobs     http://localhost:8080/live/optimization.html   (WebSocket/STOMP)
   Keycloak      http://localhost:8180/admin   (admin / admin)
   Kafka UI      http://localhost:8085
   Logs          logs/vros.log  logs/worker.log

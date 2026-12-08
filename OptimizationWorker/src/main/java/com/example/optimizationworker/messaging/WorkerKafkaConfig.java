@@ -44,6 +44,12 @@ public class WorkerKafkaConfig {
         return TopicBuilder.name(name).partitions(3).replicas(1).build();
     }
 
+    /** Lab 7 Advanced: live progress, consumed by VROS and pushed to browsers over WebSocket/STOMP. */
+    @Bean
+    NewTopic progressTopic(@Value("${worker.topics.progress}") String name) {
+        return TopicBuilder.name(name).partitions(3).replicas(1).build();
+    }
+
     /** Same partition count as the requests topic: a failed record goes to the same partition number. */
     @Bean
     NewTopic requestsDeadLetterTopic(@Value("${worker.topics.requests}") String requests) {
