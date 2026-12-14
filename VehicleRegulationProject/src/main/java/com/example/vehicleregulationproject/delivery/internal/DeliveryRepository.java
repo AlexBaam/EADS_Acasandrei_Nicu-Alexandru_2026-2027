@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
-public interface DeliveryRepository extends JpaRepository<DeliveryEntity, UUID>, DeliveryRepositoryCustom {
+public interface DeliveryRepository extends JpaRepository<DeliveryEntity, UUID> {
     List<DeliveryEntity> findByCustomerId(UUID customerId);
 
     @Query("SELECT COALESCE(SUM(d.quantity), 0.0) FROM DeliveryEntity d")

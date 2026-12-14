@@ -15,7 +15,6 @@ public interface DeliveryService {
     DeliveryDto updateDelivery(UUID id, UpdateDeliveryRequest request);
     void deleteDelivery(UUID id);
 
-    List<DeliveryDto> searchDeliveries(UUID customerId, Double minQuantity, Instant fromDate, Instant toDate);
     Double calculateTotalDemand();
 
     /** Removes every delivery of a customer. Triggered by the CustomerDeletedEvent. */

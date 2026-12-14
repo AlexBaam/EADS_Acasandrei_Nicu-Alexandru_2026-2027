@@ -6,8 +6,6 @@ import com.example.vehicleregulationproject.delivery.DeliveryDto;
 import com.example.vehicleregulationproject.delivery.DeliveryService;
 import com.example.vehicleregulationproject.delivery.UpdateDeliveryRequest;
 import com.example.vehicleregulationproject.shared.ResourceNotFoundException;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,7 +38,6 @@ public class DeliveryServiceImpl implements DeliveryService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "deliveriesCache", allEntries = true)
     public DeliveryDto createDelivery(CreateDeliveryRequest request) {
         // There is no database foreign key to customers any more (see V3 migration),
         // so the delivery module checks the rule itself, by asking the customer module.
@@ -53,7 +50,6 @@ public class DeliveryServiceImpl implements DeliveryService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "deliveriesCache", allEntries = true)
     public DeliveryDto updateDelivery(UUID id, UpdateDeliveryRequest request) {
         DeliveryEntity delivery = findOrThrow(id);
         delivery.setQuantity(request.quantity());
@@ -63,7 +59,6 @@ public class DeliveryServiceImpl implements DeliveryService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "deliveriesCache", allEntries = true)
     public void deleteDelivery(UUID id) {
         if (!deliveryRepository.existsById(id)) {
             throw new ResourceNotFoundException("Delivery not found with id: " + id);
@@ -72,7 +67,6 @@ public class DeliveryServiceImpl implements DeliveryService {
     }
 
     @Override
-    @Cacheable(value = "deliveriesCache", key = "{#customerId, #minQuantity, #fromDate, #toDate}")
     public List<DeliveryDto> searchDeliveries(UUID customerId, Double minQuantity, Instant fromDate, Instant toDate) {
         return deliveryRepository.searchDeliveries(customerId, minQuantity, fromDate, toDate).stream()
                 .map(this::mapToDto)
@@ -86,7 +80,6 @@ public class DeliveryServiceImpl implements DeliveryService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "deliveriesCache", allEntries = true)
     public int deleteAllForCustomer(UUID customerId) {
         return deliveryRepository.deleteAllByCustomerId(customerId);
     }

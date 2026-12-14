@@ -67,7 +67,7 @@ com.example.vehicleregulationproject
 ├── fleet/           depots, vehicles, drivers (they always change together → one module)
 │   ├── DepotService, VehicleService, DriverService, DTOs
 │   └── internal/    entities, repositories, controllers, DevDataSeeder
-├── delivery/        delivery requests, Criteria search, reaction to deleted customers
+├── delivery/        delivery requests, reaction to deleted customers
 │   ├── DeliveryService, DTOs
 │   └── internal/    entity, repositories, controllers, CustomerDeletedListener
 ├── scenario/        named set of vehicles + deliveries to be planned together

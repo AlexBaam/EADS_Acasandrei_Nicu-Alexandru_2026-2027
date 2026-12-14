@@ -23,7 +23,7 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) (structure before/after),
 |---|---|---|---|
 | Java | 17 | language of the application | LTS version targeted by Spring Boot 3 (note: Lombok needs JDK 17 for the build, not 27) |
 | Spring Boot | 3.4.2 | application framework, auto-configuration | standard for enterprise Java services |
-| Spring Data JPA / Hibernate | Boot-managed | persistence, Criteria API search | object-relational mapping, repositories |
+| Spring Data JPA / Hibernate | Boot-managed | persistence | object-relational mapping, repositories |
 | PostgreSQL | 18 | relational database | production-grade RDBMS |
 | Flyway | Boot-managed | versioned schema migrations V1–V6 | schema changes are code: reviewed, repeatable, ordered |
 | Spring Web MVC | Boot-managed | REST controllers | HTTP API |
