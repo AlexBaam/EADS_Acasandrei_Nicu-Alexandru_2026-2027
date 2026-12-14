@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.example.optimizationworker.processing.AsyncProcessingTests
--------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.000 s -- in com.example.optimizationworker.processing.AsyncProcessingTests
