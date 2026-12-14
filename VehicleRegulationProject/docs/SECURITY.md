@@ -70,7 +70,7 @@ Goals in VROS:
 1. **Centralised identity.** One place for users, passwords, roles, password policies,
    2-factor authentication, account locking, "forgot password", social login (Google, GitHub),
    company directories (LDAP/Active Directory). VROS gets all of this without writing it.
-2. **Single Sign-On.** Several applications (VROS API, a future web UI, the OptimizationWorker,
+2. **Single Sign-On.** Several applications (VROS API, a future web UI, other services,
    admin tools) share one login.
 3. **VROS never sees the password** of Keycloak users. It only verifies a signed token.
    Less sensitive data in VROS, smaller attack surface.
@@ -128,8 +128,8 @@ PKCE protects the code: someone who intercepts it cannot exchange it without the
 username + password directly to Keycloak's token endpoint. Simple, but the client sees the
 password, so OAuth 2.1 removes it; enabled here only for testing.
 
-**Client Credentials** (not configured yet) – service-to-service, no user. A candidate for the
-OptimizationWorker calling VROS.
+**Client Credentials** (not configured yet) – service-to-service, no user. A candidate for another
+service calling VROS.
 
 ### Linking Keycloak users to VROS data
 

@@ -14,7 +14,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.util.List;
 import java.util.UUID;
 
-/** Scenarios = "which vehicles serve which deliveries" – the input of an optimization job. */
+/** Scenarios = "which vehicles serve which deliveries" (Lab 5). */
 @Tag(name = "Scenarios")
 @RestController
 @RequestMapping("/api/scenarios")

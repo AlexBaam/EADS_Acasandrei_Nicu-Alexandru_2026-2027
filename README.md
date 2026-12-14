@@ -5,7 +5,6 @@
 
 | Folder | Description |
 |---|---|
-| [VehicleRegulationProject](VehicleRegulationProject) | **VROS** – the main semester project (labs 4–8). Start with its [README](VehicleRegulationProject/README.md) and [implementation report](VehicleRegulationProject/docs/IMPLEMENTATION_REPORT.md) |
-| [OptimizationWorker](OptimizationWorker) | VROS worker application (Lab 7): Kafka consumer + VRP solver |
+| [VehicleRegulationProject](VehicleRegulationProject) | **VROS** – the main semester project (labs 4–6 and 8). Start with its [README](VehicleRegulationProject/README.md) and [implementation report](VehicleRegulationProject/docs/IMPLEMENTATION_REPORT.md) |
 | Lab1, SpringBoot Demo, BookManager | earlier course labs |
 

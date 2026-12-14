@@ -4,8 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Public API of the scenario module. The optimization module uses getScenario(...) to find out
- * which vehicles and deliveries belong to the problem it has to solve.
+ * Public API of the scenario module: a named set of vehicles and deliveries to be planned together.
  */
 public interface ScenarioService {
     List<ScenarioDto> getAllScenarios();

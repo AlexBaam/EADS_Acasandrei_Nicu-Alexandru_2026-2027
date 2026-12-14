@@ -63,16 +63,14 @@ public class SecurityConfig {
             http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                     .addFilterAfter(new DevAuthenticationFilter(devUser), BearerTokenAuthenticationFilter.class);
         } else {
-            // PROD: only login/refresh/register, the welcome page, the API docs and the live progress page are public.
+            // PROD: only login/refresh/register, the welcome page and the API docs are public.
             http.authorizeHttpRequests(auth -> auth
                     .requestMatchers(
                             "/",
                             "/api/auth/**",
                             "/swagger-ui/**",
                             "/swagger-ui.html",
-                            "/v3/api-docs/**",
-                            "/ws/**",            // Lab 7 Advanced: WebSocket/STOMP handshake (read-only progress feed)
-                            "/live/**").permitAll()
+                            "/v3/api-docs/**").permitAll()
                     .anyRequest().authenticated()
             );
         }

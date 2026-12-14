@@ -2,24 +2,21 @@
 
 VROS is a **modular monolith**: one Spring Boot application, one deployment, one database –
 but split into business modules with explicit, verified boundaries (Spring Modulith, Lab 8).
-Solving routing problems runs in a **second application**, the `OptimizationWorker`, connected
-through **Kafka** (Lab 7).
+Lab 7 (Kafka + a separate OptimizationWorker application) was removed from the project.
 
 ```
-                          ┌──────────────────────── VehicleRegulationProject (port 8080) ───────────────────────┐
-  Client ──HTTP/JSON──►   │  identity  customer  fleet  delivery  scenario  optimization  shared                │
-  (curl, Swagger UI)      └───────────┬─────────────────────────────────────────────────────────┬───────────────┘
-        │                             │ JDBC (Flyway, JPA)                                       │ Kafka
-        │ OIDC login                  ▼                                                          ▼
-        ▼                     PostgreSQL vros_db                                     Kafka broker (port 9092)
-   Keycloak (8180)                                                                            ▲  │
-   realm "vros"                                                                               │  ▼
-                                                                     OptimizationWorker (no web, consumer group
-                                                                     "optimization-workers", nearest-neighbour solver)
+                          ┌──────────── VehicleRegulationProject (port 8080) ────────────┐
+  Client ──HTTP/JSON──►   │  identity  customer  fleet  delivery  scenario  shared       │
+  (curl, Swagger UI)      └───────────┬──────────────────────────────────────────────────┘
+        │                             │ JDBC (Flyway, JPA)
+        │ OIDC login                  ▼
+        ▼                     PostgreSQL vros_db
+   Keycloak (8180)
+   realm "vros"
 ```
 
-Infrastructure (`VehicleRegulationProject/docker-compose.yml`): Keycloak 26 (8180), Kafka 3.8 in
-KRaft mode (9092), Kafka UI (8085). PostgreSQL runs locally on 5432.
+Infrastructure (`VehicleRegulationProject/docker-compose.yml`): Keycloak 26 (8180).
+PostgreSQL runs locally on 5432.
 
 ---
 
@@ -73,23 +70,11 @@ com.example.vehicleregulationproject
 ├── delivery/        delivery requests, Criteria search, reaction to deleted customers
 │   ├── DeliveryService, DTOs
 │   └── internal/    entity, repositories, controllers, CustomerDeletedListener
-├── scenario/        named set of vehicles + deliveries (input of an optimization)
+├── scenario/        named set of vehicles + deliveries to be planned together
 │   ├── ScenarioService, ScenarioDto, ScenarioRequest
 │   └── internal/    entity (id collections), repository, controller
-├── optimization/    optimization jobs, Kafka producer/consumers
-│   ├── OptimizationService, JobStatus, job/solution DTOs, SubmitOptimizationRequest
-│   └── internal/    job entity, ProblemBuilder, controller, messaging/ (Kafka)
 └── shared/          shared kernel: Coordinates, ErrorResponse, MessageResponse,
                      common exceptions, GlobalExceptionHandler, config/ (OpenAPI, ETag filter)
-```
-
-Second application, sibling folder:
-
-```
-OptimizationWorker/   com.example.optimizationworker
-├── messaging/   own copies of the 3 Kafka message contracts, request listener, DLT listener,
-│                result publisher, Kafka config (topics, retry, dead-letter)
-└── solver/      NearestNeighbourSolver, GeoDistance (haversine), SolverResult
 ```
 
 ---
@@ -101,16 +86,11 @@ no access to another module's `internal` package, only declared dependencies.
 
 ```mermaid
 graph LR
-    optimization --> scenario
-    optimization --> fleet
-    optimization --> delivery
-    optimization --> customer
     scenario --> fleet
     scenario --> delivery
     delivery --> customer
     customer --> identity
     fleet --> identity
-    optimization --> shared
     scenario --> shared
     delivery --> shared
     customer --> shared
@@ -126,7 +106,6 @@ graph LR
 | `fleet` | `identity`, `shared` | – |
 | `delivery` | `customer`, `shared` | – |
 | `scenario` | `fleet`, `delivery`, `shared` | – |
-| `optimization` | `scenario`, `fleet`, `delivery`, `customer`, `shared` | Kafka messages |
 
 ---
 
@@ -173,7 +152,8 @@ could later move to its own database or service.
 | `V2__add_refresh_tokens` | refresh token table |
 | `V3__decouple_deliveries_from_customers` | drop cross-module FK, add index on `customer_id` (Lab 8) |
 | `V4__hash_refresh_tokens` | store SHA-256 hashes only: delete plain tokens, rename `token` → `token_hash` (Lab 6) |
-| `V5__optimization_jobs` | optimization job table: status, timestamps, worker id, failure reason, solution JSON (Lab 7) |
+| `V5__optimization_jobs` | optimization job table (Lab 7, removed later) |
+| `V6__drop_optimization_jobs` | drops that table after Lab 7 was removed; V5 stays because Flyway already applied it |
 
 `spring.jpa.hibernate.ddl-auto=validate`: Hibernate only checks that the entities match the
 schema; Flyway is the only thing that changes it.
@@ -185,8 +165,4 @@ schema; Flyway is the only thing that changes it.
 - `customer` and `fleet` reference `identity.UserEntity` directly (customers and drivers *are*
   users, Lab 6). A purist alternative: keep only a `userId` and ask `identity` for name/email.
 - `scenario_deliveries` / `scenario_vehicles` still have FKs to tables of other modules.
-- `optimization` depends on four modules to build its problem snapshot; a `@NamedInterface`
-  per module (Lab 8 Advanced, not done) would narrow what it can see.
-- Dual write in `optimization`: the job row is committed, then the Kafka message is sent. If the
-  application crashed in between, the job would stay `PENDING`. Spring Modulith's event
-  publication registry (transactional outbox, Lab 8 Advanced, not done) would fix this.
+- A `@NamedInterface` per module (Lab 8 Advanced, not done) would narrow what each module can see.

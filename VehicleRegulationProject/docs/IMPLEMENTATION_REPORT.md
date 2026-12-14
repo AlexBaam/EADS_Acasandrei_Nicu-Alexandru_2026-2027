@@ -8,13 +8,12 @@ Scope of this round of work (branch `labs-5-8`, starting from commit `86d3f0f`):
 | 4 – JPA | all | already graded, unchanged |
 | 5 – REST | Advanced | **done** (Flyway, HATEOAS, versioning + migration strategy) |
 | 6 – Security | Advanced | **done** (access + refresh tokens, Keycloak/OIDC) – plus fixes to Homework items |
-| 7 – Messaging | Compulsory + Homework | **done** (Kafka, OptimizationWorker, solver, endpoints, retry + DLT) |
-| 7 – Messaging | Advanced | **done** (`@Async` thread pool with back-pressure, partitions + consumer groups + Kafka metrics + load test, WebSocket/STOMP live progress) – code delivered, see section 6.1 for its verification status |
+| 7 – Messaging | all | **removed** from the project (see section 6) |
 | 8 – Modulith | Compulsory + Homework | **done** (modules, internal packages, allowed dependencies, domain event, module tests) |
 | 8 – Modulith | Advanced | not done (event publication registry, named interfaces, generated diagrams) |
 
 Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) (structure before/after),
-[API_VERSIONING.md](API_VERSIONING.md), [SECURITY.md](SECURITY.md), [MESSAGING.md](MESSAGING.md).
+[API_VERSIONING.md](API_VERSIONING.md), [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -22,11 +21,11 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) (structure before/after),
 
 | Technology | Version | Used for | Why it is relevant |
 |---|---|---|---|
-| Java | 17 | language of both applications | LTS version targeted by Spring Boot 3 (note: Lombok needs JDK 17 for the build, not 27) |
+| Java | 17 | language of the application | LTS version targeted by Spring Boot 3 (note: Lombok needs JDK 17 for the build, not 27) |
 | Spring Boot | 3.4.2 | application framework, auto-configuration | standard for enterprise Java services |
 | Spring Data JPA / Hibernate | Boot-managed | persistence, Criteria API search | object-relational mapping, repositories |
 | PostgreSQL | 18 | relational database | production-grade RDBMS |
-| Flyway | Boot-managed | versioned schema migrations V1–V5 | schema changes are code: reviewed, repeatable, ordered |
+| Flyway | Boot-managed | versioned schema migrations V1–V6 | schema changes are code: reviewed, repeatable, ordered |
 | Spring Web MVC | Boot-managed | REST controllers | HTTP API |
 | Spring HATEOAS | Boot-managed | HAL links (`_links`, `_embedded`) | clients discover related resources instead of hard-coding URLs |
 | Jackson (+ XML dataformat) | Boot-managed | JSON / XML content negotiation | one resource, several representations |
@@ -37,13 +36,9 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) (structure before/after),
 | jjwt | 0.11.5 | issuing VROS's own access tokens | signing HS256 JWTs |
 | BCrypt | Spring Security | password hashing | slow, salted hashes for passwords |
 | Keycloak | 26.0 (Docker) | identity provider, OpenID Connect | central login, SSO, roles managed outside the app |
-| Apache Kafka | 3.8.1 (Docker, KRaft) | message broker | asynchronous, decoupled communication between applications |
-| Spring for Apache Kafka | 3.3.2 | `KafkaTemplate`, `@KafkaListener`, error handling, DLT | idiomatic Kafka integration |
-| Kafka UI (provectus) | latest (Docker) | inspecting topics, messages, consumer groups | observability during development and demos |
 | Spring Modulith | 1.3.0 | module model, `verify()`, `@ApplicationModuleListener`, `@ApplicationModuleTest` | makes and keeps the monolith modular |
-| Docker Compose | – | running Keycloak, Kafka, Kafka UI | reproducible local infrastructure |
+| Docker Compose | – | running Keycloak | reproducible local infrastructure |
 | JUnit 5, AssertJ, MockMvc, Mockito | Boot-managed | tests | automated verification |
-| spring-kafka-test (`@EmbeddedKafka`) | 3.3.2 | real Kafka broker inside a test | testing retry/DLT without Docker |
 | Lombok | Boot-managed | getters/setters on entities | less boilerplate |
 
 ---
@@ -70,7 +65,7 @@ data. *Modular monolith*: one deployable with boundaries enforced like between s
 | Requirement | Implementation |
 |---|---|
 | Spring Modulith dependencies | BOM 1.3.0, `spring-modulith-starter-core`, `spring-modulith-events-api`, `spring-modulith-starter-test` |
-| Top-level packages per capability | `identity`, `customer`, `fleet`, `delivery`, `scenario`, `optimization`, `shared` – all classes moved with `git mv` (history kept) |
+| Top-level packages per capability | `identity`, `customer`, `fleet`, `delivery`, `scenario`, `shared` (an `optimization` module existed during Lab 7) – all classes moved with `git mv` (history kept) |
 | `internal` package per module | every module: public API in the root package, implementation in `internal/` |
 | Explicit public APIs for synchronous communication | `CustomerService.exists(...)`, `UserAccounts.register(...)`, `VehicleService`, `DeliveryService`, `ScenarioService`, ... |
 | `@ApplicationModule(allowedDependencies = ...)` | in each module's `package-info.java` (e.g. `delivery` → `customer`, `shared`) |
@@ -85,7 +80,7 @@ Refactorings that removed the dependency cycles and the database change (`V3`) a
 as a class reaches into another module's internals or creates a cycle. Modules can be understood,
 tested (`@ApplicationModuleTest`) and later extracted independently.
 
-**Verified.** `ModularityTests` 2/2 (8 modules listed, no violations); `DeliveryModuleTests` 1/1 –
+**Verified.** `ModularityTests` 2/2 (no violations; measured while the `optimization` module still existed); `DeliveryModuleTests` 1/1 –
 the log shows the listener on a background thread: `Customer … was deleted -> removed 2 deliveries`.
 
 ---
@@ -93,7 +88,7 @@ the log shows the listener on a background thread: `Customer … was deleted -> 
 ## 4. Lab 5 – RESTful services (Advanced)
 
 ### 4.1 Flyway schema migrations
-Already introduced before this round (`V1`, `V2`); extended with `V3`–`V5`. The old
+Already introduced before this round (`V1`, `V2`); extended with `V3`–`V6`. The old
 `db/schema.sql` was deleted so there is a single source of truth. Hibernate runs with
 `ddl-auto=validate`.
 
@@ -162,47 +157,11 @@ Details: [SECURITY.md](SECURITY.md).
 
 ---
 
-## 6. Lab 7 – Messaging (Compulsory + Homework)
+## 6. Lab 7 – Messaging (removed)
 
-**Why.** Solving a routing problem can take long; a REST call must not wait for it. VROS stores a
-job, publishes a message and answers `202 Accepted`; a separate application solves it. This gives
-temporal decoupling (the worker can be offline), load levelling and independent scaling.
-
-| Requirement | Implementation |
-|---|---|
-| Message broker | Kafka 3.8.1, KRaft mode, Docker Compose; Kafka UI on 8085 |
-| Separate project `OptimizationWorker` | sibling Maven project, Spring Boot without web server, own copies of the message records |
-| VROS publishes requests | `OptimizationRequestPublisher` → `vros.optimization.requests` (3 partitions, key = job id), **after commit** (`@TransactionalEventListener`); the message is a self-contained snapshot (depot, vehicles, deliveries with coordinates) built by `ProblemBuilder` |
-| Worker consumes and acknowledges | `OptimizationRequestListener` (group `optimization-workers`) → `vros.optimization.acks` |
-| Greedy nearest-neighbour VRP solver | `NearestNeighbourSolver`: largest vehicle first; repeatedly the nearest unserved delivery that still fits; back to the depot; leftovers reported as unassigned. Haversine distances (`GeoDistance`) |
-| Worker publishes solutions, VROS consumes | `ResultPublisher` (waits for the broker: `send().get()`) → `vros.optimization.solutions` → `OptimizationResultListener` (group `vros-api`) → `OptimizationJobUpdater` (idempotent: duplicates and out-of-order messages ignored) |
-| REST endpoints | `POST /api/optimization/jobs` → 202 + `Location`; `GET /api/optimization/jobs/{id}` → `PENDING`/`ACKNOWLEDGED`/`COMPLETED`/`FAILED`; `GET /api/optimization/jobs/{id}/solution` → routes (409 while not completed). Plus scenario CRUD `/api/scenarios` (input of a job) |
-| DLQ handler + retry | `DefaultErrorHandler` with `FixedBackOff` (3 attempts, 1 s) → `DeadLetterPublishingRecoverer` → `vros.optimization.requests.DLT`; `InvalidProblemException` not retried; `DeadLetterListener` logs and reports `FAILED` to VROS |
-
-Database: `V5__optimization_jobs`. Message formats and reliability discussion:
-[MESSAGING.md](MESSAGING.md).
-
-**Verified.**
-- Worker: `NearestNeighbourSolverTest` 3/3, `RetryAndDeadLetterTests` 2/2 on an embedded Kafka –
-  log: `attempt 1 … attempt 2 … attempt 3 failed → DEAD LETTER → FAILED`.
-- End to end (Docker Kafka, 5 deliveries in Iași, vans of 1500 and 800):
-  job acknowledged after 0.21 s, completed 0.04 s later – 2 routes, 18.435 km, loads 1400 / 600,
-  nothing unassigned. The 1400 (not 1500) load is the expected weakness of the greedy heuristic:
-  it picked the nearer Pacurari (300) over Nicolina (400) and never reconsiders.
-- Simulated failure: job `FAILED` about 2.5 s later (3 attempts with 1 s backoff, then DLT).
-
-### 6.1 Lab 7 – Advanced
-
-| Requirement | Implementation |
-|---|---|
-| Async solving, worker keeps accepting messages, thread-pool limit | `@EnableAsync`; `AsyncConfig` → `ThreadPoolTaskExecutor` "optimizationExecutor" (`worker.async.pool-size=2`); `OptimizationTask.solve()` is `@Async` and returns a `CompletableFuture`; the listener only acks, validates and hands over. `SolverSlots` (semaphore, `pool-size + max-waiting`) makes the listener wait when the worker is full, so records stay in Kafka instead of being rejected. Solver-thread failures are copied to the DLT by hand → `FAILED` as before |
-| Kafka scalability features + throughput metrics | 3 partitions, key = job id (even spread), consumer group `optimization-workers` shared by all worker instances (rebalancing on start/stop); broadcast group `vros-live-<uuid>` per VROS instance for progress; `WorkerStats` logs every 30 s partitions, jobs/min, avg solve time, peak parallelism and Kafka client metrics (`records-consumed-rate`, `records-lag-max`, `fetch-latency-avg`, `record-send-rate`); `scripts/load_test.py` measures end-to-end throughput and jobs per worker |
-| WebSocket + STOMP progress broadcast | Worker → `vros.optimization.progress` (STARTED, SOLVING n%); VROS `OptimizationProgressListener` + `JobUpdatesBroadcaster` → STOMP `/topic/optimization/jobs` and `/topic/optimization/jobs/{id}` (PENDING, ACKNOWLEDGED, RUNNING, COMPLETED, FAILED); `WebSocketConfig` endpoint `/ws`; client page `/live/optimization.html` |
-
-Test: `AsyncProcessingTests` (embedded Kafka; pool 2, 4 jobs of ~1.5 s): job 2 acknowledged before
-job 1's solution, peak parallelism exactly 2, all 4 completed, progress published.
-Verification on the real setup: to be filled in after running the demo (1 vs 2 workers, live page).
-Details: [MESSAGING.md](MESSAGING.md), section 8.
+Lab 7 (Kafka broker, the separate `OptimizationWorker` application, the `optimization` module,
+WebSocket/STOMP progress) was removed from the project. Migration `V6__drop_optimization_jobs`
+drops its table; `V5` stays because Flyway has already applied it on existing databases.
 
 ---
 
@@ -214,22 +173,13 @@ Details: [MESSAGING.md](MESSAGING.md), section 8.
 | VROS | `DeliveryModuleTests` | module in isolation + domain event handled asynchronously |
 | VROS | `CustomerApiVersioningTests` | HATEOAS, versioning headers, JSON/XML |
 | VROS | `TokenLifecycleTests` | access/refresh token lifecycle, rotation, revocation, forged tokens |
-| VROS | `VehicleRegulationProjectApplicationTests` | full context starts (needs PostgreSQL + Kafka) |
-| Worker | `NearestNeighbourSolverTest` | solver correctness, capacity, distances |
-| Worker | `RetryAndDeadLetterTests` | ack + solution; 3 attempts → DLT → FAILED |
-| Worker | `AsyncProcessingTests` | background solving, pool limit respected, listener not blocked, progress events |
+| VROS | `VehicleRegulationProjectApplicationTests` | full context starts (needs PostgreSQL) |
 
-Run: `./mvnw clean test` in each project (VROS tests need the local PostgreSQL; worker tests need
-nothing).
+Run: `./mvnw clean test` (needs the local PostgreSQL; `ModularityTests` needs no database).
 
 ---
 
 ## 8. Not done (future work)
 
-- **Lab 7 Advanced – possible improvements**: commit the Kafka offset only after the solution is
-  sent (async acks), so a crash mid-solve re-delivers the job; STOMP broker relay and
-  authenticated WebSocket subscriptions for several VROS instances in production.
-- **Lab 8 Advanced**: persistent event publication registry (transactional outbox – would also make
-  publishing optimization requests reliable), `@NamedInterface` + a test detecting a boundary
+- **Lab 8 Advanced**: persistent event publication registry (transactional outbox), `@NamedInterface` + a test detecting a boundary
   violation, generated module documentation/diagrams (`Documenter`).
-- Small: the worker's `failureReason` still contains Spring's wrapper text before the real cause.
