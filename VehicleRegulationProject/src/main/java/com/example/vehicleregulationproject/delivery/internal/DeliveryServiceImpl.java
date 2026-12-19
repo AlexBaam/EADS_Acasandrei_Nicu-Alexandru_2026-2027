@@ -67,13 +67,6 @@ public class DeliveryServiceImpl implements DeliveryService {
     }
 
     @Override
-    public List<DeliveryDto> searchDeliveries(UUID customerId, Double minQuantity, Instant fromDate, Instant toDate) {
-        return deliveryRepository.searchDeliveries(customerId, minQuantity, fromDate, toDate).stream()
-                .map(this::mapToDto)
-                .toList();
-    }
-
-    @Override
     public Double calculateTotalDemand() {
         return deliveryRepository.calculateTotalDemand();
     }
